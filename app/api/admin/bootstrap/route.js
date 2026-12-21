@@ -2,7 +2,6 @@
 // returns them once. Only works when BOOTSTRAP_TOKEN is set in Vercel and matches; remove the
 // env var afterwards. Accounts that already exist are skipped (their passwords are never shown).
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { auth } from '../../../../lib/auth.js';
 import { getPool } from '../../../../lib/store.js';
 import { USERS } from '../../../../public/domain.mjs';
 
@@ -22,8 +21,12 @@ export async function GET(req) {
   for (const u of USERS) {
     if (existing.has(u.email)) { skipped.push(u.email); continue; }
     const password = 'Capex-' + randomBytes(9).toString('base64url');
-    const { error } = await auth.signUp.email({ email: u.email, password, name: u.name, callbackURL: origin + '/' });
-    if (error) { skipped.push(`${u.email}: ${error.message || error.code}`); continue; }
+    const r = await fetch(`${process.env.NEON_AUTH_BASE_URL}/sign-up/email`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin },
+      body: JSON.stringify({ email: u.email, password, name: u.name, callbackURL: origin + '/' }),
+    });
+    if (!r.ok) { const t = await r.text().catch(() => ''); skipped.push(`${u.email}: ${r.status} ${t.slice(0, 200)}`); continue; }
     created.push({ role: u.role, email: u.email, password });
   }
   return Response.json({ created, skipped }, { headers: { 'cache-control': 'no-store' } });
