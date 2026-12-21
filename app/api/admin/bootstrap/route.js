@@ -14,6 +14,7 @@ export async function GET(req) {
   const want = process.env.BOOTSTRAP_TOKEN || '';
   const got = new URL(req.url).searchParams.get('token') || '';
   if (want.length < 24 || !same(want, got)) return new Response('Not found', { status: 404 });
+  const origin = new URL(req.url).origin;
   const pool = getPool();
   const existing = new Set((await pool.query('select lower(email) as e from neon_auth."user"')).rows.map((r) => r.e));
   const created = [];
@@ -21,7 +22,7 @@ export async function GET(req) {
   for (const u of USERS) {
     if (existing.has(u.email)) { skipped.push(u.email); continue; }
     const password = 'Capex-' + randomBytes(9).toString('base64url');
-    const { error } = await auth.signUp.email({ email: u.email, password, name: u.name });
+    const { error } = await auth.signUp.email({ email: u.email, password, name: u.name, callbackURL: origin + '/' });
     if (error) { skipped.push(`${u.email}: ${error.message || error.code}`); continue; }
     created.push({ role: u.role, email: u.email, password });
   }
