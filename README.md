@@ -35,6 +35,11 @@ Login is Neon Auth (managed Better Auth): passwords are never stored by this app
 
 See `.env.example`: `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, and optional one-time `BOOTSTRAP_TOKEN`.
 
+## Deployment
+
+- Vercel project `acccapex` (region `sin1`), protected by Vercel Authentication (Deployment Protection). Share a deployment with people outside the Vercel account through a Shareable Link.
+- Neon project `capex-tracker` (AWS Singapore) with Neon Auth on the `main` branch. Add every new app origin as a Neon Auth trusted domain.
+
 ## Local dev
 
 ```bash
