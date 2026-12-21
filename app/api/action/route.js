@@ -12,8 +12,8 @@ export async function POST(req) {
     const body = await req.json().catch(() => null);
     if (!body || typeof body.type !== 'string') throw new HttpError(400, 'bad request');
     const out = await tx(async (c) => {
+      await ensureSeeded(c); // first run: role table + sample data, so the first login gets a role
       const u = await currentUser(c);
-      await ensureSeeded(c);
       const S = await loadState(c);
       const result = await runAction(c, S, u, body.type, body.payload || {});
       if (!result?.reset) {
