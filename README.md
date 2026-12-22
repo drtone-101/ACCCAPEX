@@ -4,7 +4,7 @@
 
 A CAPEX budget control mock-up for new car-wash branches. Every supplier quote is checked against the branch budget **before** a PO is opened in NAV; over-budget quotes are routed for approval.
 
-> **Status:** Phase 1 mock-up for a thesis. Single HTML file, sample data only, no backend. Data is stored in your browser's `localStorage`.
+> **Status:** Phase 1 prototype for a thesis, now running on **Next.js + Neon Postgres + Neon Auth**, deployed on Vercel. **Sample data only** (rounded placeholder budgets, made-up suppliers). Do not put real company BOQ or NAV figures in this repo: it is public.
 
 ## Flow
 
@@ -16,33 +16,51 @@ A CAPEX budget control mock-up for new car-wash branches. Every supplier quote i
 
 `Variance % = (Committed + Quote − Budget) / Budget × 100`
 
-## วิธีเปิด / How to open
+## Architecture
 
-- ดาวน์โหลดหรือ clone repo แล้วดับเบิลคลิก `index.html` เปิดใน browser (Chrome, Edge, Safari) ไม่ต้องติดตั้งอะไร
-- Download or clone the repo and open `index.html` in any modern browser. No build step, no server.
-- ต้องต่ออินเทอร์เน็ตเพื่อโหลดฟอนต์ Prompt จาก Google Fonts (ไม่มีก็ใช้งานได้ แค่ฟอนต์ต่างไป)
-- รีเซ็ตข้อมูล demo: ล้าง site data / localStorage ของหน้านั้นใน browser
+| Part | What |
+| --- | --- |
+| `app/` | Next.js App Router: `/` (the app shell), `/auth/sign-in`, API routes |
+| `public/app.mjs` | Browser UI (renders and collects input only) |
+| `public/domain.mjs` | Shared rules: categories, BOQ budget per model, variance %, approval tier. Used by browser and server |
+| `lib/actions.js` | **Server-side permissions and business rules** for every change (who may create branch, quote, approve, open PO, upload NAV, edit budget, ack) |
+| `lib/store.js` | Load/save to Neon Postgres, one transaction per action |
+| `db/schema.sql` | Tables. Sample data is seeded automatically on first run |
+| `proxy.js` | Every page and API needs a Neon Auth session |
+| `mockup/index.html` | The original single-file mock-up (localStorage, no backend) |
 
-## Demo logins / บทบาท
+Login is Neon Auth (managed Better Auth): passwords are never stored by this app. A login email maps to a role in the `app_users` table; an account without a row there gets no access. Self sign-up is disabled.
 
-หน้า login เลือก user แล้วพิมพ์ password อะไรก็ได้ (mock-up ไม่ตรวจและไม่เก็บรหัสผ่าน) สลับ user ได้ตลอดจากมุมขวาบน
+## Environment variables (set in Vercel, never committed)
 
-| Role | Demo email | ทำอะไร |
+See `.env.example`: `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, and optional one-time `BOOTSTRAP_TOKEN`.
+
+## Deployment
+
+- Vercel project `acccapex` (region `sin1`), protected by Vercel Authentication (Deployment Protection). Share a deployment with people outside the Vercel account through a Shareable Link.
+- Neon project `capex-tracker` (AWS Singapore) with Neon Auth on the `main` branch. Add every new app origin as a Neon Auth trusted domain.
+
+## Local dev
+
+```bash
+npm install
+cp .env.example .env.local   # fill in values from Neon
+npm run dev
+```
+
+## Roles / บทบาท
+
+| Role | Demo email | ทำอะไร (ตรวจสิทธิ์ที่ server) |
 | --- | --- | --- |
 | BD | `bd@demo.local` | สร้างสาขาใหม่ + cost bracket |
-| EN (WAG/QW) | `en.wag@demo.local` | กรอก quote งานก่อสร้าง/ระบบ ของ WAG และ QW |
-| EN (JetX) | `en.jx@demo.local` | กรอก quote ของ JetX Moto |
-| จัดซื้อ (Purchasing) | `pur@demo.local` | quote ป้าย/เครื่อง, เปิด PO, ขอแก้ Budget |
-| AC (บัญชี) | `ac@demo.local` | Owner ระบบ, upload NAV, อนุมัติ 5-10%, รับทราบการแก้ Budget |
-| Management | `mgt@demo.local` | อนุมัติเกิน 10% และทุกการแก้ Budget, ดู Dashboard |
+| EN (WAG/QW) | `en.wag@demo.local` | กรอก quote งานผู้รับเหมา/ระบบ ของ WAG และ QW เท่านั้น |
+| EN (JetX) | `en.jx@demo.local` | กรอก quote ของ JetX Moto เท่านั้น |
+| จัดซื้อ (Purchasing) | `pur@demo.local` | quote ทุก category, เปิด PO + แนบไฟล์, ขอแก้ Budget |
+| AC (บัญชี) | `ac@demo.local` | upload NAV, อนุมัติ quote 5-10%, รับทราบการแก้ Budget, ตั้ง threshold, รีเซ็ตข้อมูลตัวอย่าง |
+| Management | `mgt@demo.local` | อนุมัติ quote เกิน 10% และทุกการแก้ Budget |
 
-## Files
-
-| Path | What |
-| --- | --- |
-| `index.html` | Interactive mock-up (HTML + CSS + JS in one file) |
-| `docs/capex-tracker-prd-phase1.md` | PRD Phase 1 (Thai/English) |
+Nobody can approve their own quote or budget request. Passwords are given to the owner separately, not stored in git.
 
 ## Not in Phase 1
 
-ยังไม่มี backend / database, ยังไม่เชื่อม NAV API หรือระบบ BD จริง, ไม่มี login ระดับ production, ไม่มีแจ้งเตือน email/LINE, ยังไม่มี Payback/ROI (อยู่ใน Phase ถัดไป)
+ยังไม่เชื่อม NAV API หรือระบบ BD จริง, ไม่มีแจ้งเตือน email/LINE, ยังไม่มี Payback/ROI (อยู่ใน Phase ถัดไป)

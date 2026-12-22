@@ -1,328 +1,28 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CAPEX Tracker mock-up</title>
-<meta name="claude:search" content="Interactive mock-up of a CAPEX budget control app for car wash branches. Users log in by department, create new branches with a cost bracket, check supplier quotes against the budget ceiling, route over-budget quotes for approval, import sample ERP purchase orders, and read a budget vs actual dashboard with variance bars and a heatmap. Thai interface with English finance terms, sample data only.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;
---navy:#0B3D70;--yellow:#FFF200;--btn:light-dark(#0B3D70,#2d6db3);--hd:light-dark(#0B3D70,#bcd7f3);--focus:light-dark(#0B3D70,#FFF200);
---bg:light-dark(#F3F4F6,#0e1620);--panel:light-dark(#ffffff,#172231);--ink:light-dark(#1F2937,#e6ebf1);--mute:light-dark(#5b6676,#9aa7b6);
---line:light-dark(#e1e5ec,#2a3544);--soft:light-dark(#F3F4F6,#1f2c3d);--red:#e8251a;--redsoft:light-dark(#fde4e2,#3a1e1c);
---steel:light-dark(#aab4c0,#52606f);--dark:light-dark(#0B3D70,#6aa7e6);--ok:light-dark(#1d6b45,#6fd3a0);--warn:light-dark(#a35a00,#ffb259);
---shadow:0 2px 12px rgba(11,61,112,.08)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Prompt,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Prompt,system-ui,sans-serif;line-height:1.2;margin:0 0 .4em}
-h1,h2,h3{color:var(--hd);font-weight:700}h1{font-size:clamp(26px,3.2vw,36px)}h2{font-size:clamp(19px,2vw,23px);font-weight:600}h3{font-size:17px;font-weight:600}
-p{margin:.3em 0 .8em}
-a{color:inherit}
-button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
-button.pri{background:var(--btn);color:#fff;border-color:var(--btn)}
-button.yel{background:var(--yellow);color:#1F2937;border-color:var(--yellow)}
-button.red{background:var(--red);color:#fff;border-color:var(--red)}
-button.ghost{background:transparent}
-button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-input,select,textarea{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);width:100%}
-textarea{min-height:90px}
-label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:4px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-size:13px;color:var(--mute);font-weight:600}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.scroll{overflow-x:auto}
-.tag{display:inline-block;min-width:22px;text-align:center;font-size:12px;padding:1px 7px;border-radius:99px;background:var(--yellow);color:#1F2937;font-weight:700;margin-left:6px}
-.proto{background:var(--yellow);color:#1F2937;text-align:center;padding:9px 16px;font-weight:600;font-size:14px}
-.shell{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start}
-aside.side{background:var(--navy);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:auto;padding:22px 14px 14px}
-.logo{padding:0 8px 18px}.logo b{font-size:30px;font-weight:700;color:var(--yellow);letter-spacing:.01em}.logo span{font-size:18px;font-weight:500;margin-left:6px}.logo small{display:block;font-size:13px;opacity:.8;margin-top:2px}
-aside.side nav{display:flex;flex-direction:column;gap:4px;flex:1}
-aside.side nav a{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;text-decoration:none;font-weight:500;font-size:15px;color:#e8eef6}
-aside.side nav a:hover{background:rgba(255,255,255,.08)}
-aside.side nav a.on{background:rgba(255,255,255,.14);box-shadow:inset 4px 0 0 var(--yellow);font-weight:600;color:#fff}
-.sfoot{font-size:13px;opacity:.7;padding:14px 8px 0;border-top:1px solid rgba(255,255,255,.15);margin-top:12px}
-.scrim{display:none}
-.top2{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px clamp(16px,3vw,40px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.top2 .sp{flex:1}
-.top2 button,.top2 select{min-height:40px}
-.top2 select{width:auto;max-width:230px;font-size:14px}
-.todo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;color:var(--hd)}
-.todo i{font-style:normal;background:var(--navy);color:#fff;border-radius:99px;min-width:30px;height:30px;display:inline-grid;place-items:center;font-size:14px;padding:0 8px}
-.uinfo{text-align:right;line-height:1.25}.uinfo b{display:block;font-weight:600}.uinfo span{font-size:13px;color:var(--mute)}
-.burger{display:none}
-main{padding:24px clamp(16px,3vw,40px) 56px;max-width:1380px}
-.lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}
-.callout{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--yellow);border-radius:12px;padding:12px 16px;margin:0 0 16px;font-weight:600;box-shadow:var(--shadow)}
-.sub{color:var(--mute);margin:-2px 0 14px}
-@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}
- aside.side{position:fixed;left:0;top:0;bottom:0;height:auto;width:276px;transform:translateX(-102%);transition:transform .2s;z-index:30}
- .navopen aside.side{transform:none}.navopen .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
- .burger{display:inline-block}.hide-m{display:none}.uinfo{text-align:left}.top2 .sp{display:none}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
-.grid{display:grid;gap:16px}
-.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--panel);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;border:1px solid var(--line)}
-.kpi .v{color:var(--hd);font-family:Prompt,system-ui,sans-serif;font-size:clamp(26px,3vw,34px);font-weight:700;line-height:1.1}
-.kpi .l{font-size:13px;color:var(--mute)}
-.kpi.alarm{background:var(--red);color:#fff;border-color:var(--red)}.kpi.alarm .l{color:#fff}
-.muted{color:var(--mute);font-size:14px}
-.small{font-size:13px;color:var(--mute)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-.row>*{flex:1 1 180px}
-.row>button{flex:0 0 auto}
-.filt>*{flex:1 1 140px}
-.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid var(--line)}
-.p-pass{color:var(--ok)}.p-pend{color:var(--warn);border-color:var(--warn)}.p-rej{color:var(--red);border-color:var(--red)}.p-app{color:var(--ok);border-color:var(--ok)}
-.flag{color:var(--red);font-weight:700}
-.calc{border-radius:14px;padding:16px;background:var(--soft)}
-.calc.over{background:var(--redsoft)}
-.calc .big{color:var(--hd);font-family:Prompt,system-ui,sans-serif;font-size:clamp(28px,4vw,40px);font-weight:700}
-.calc dl{display:grid;grid-template-columns:auto auto;gap:4px 14px;margin:10px 0 0}
-.calc dt{color:var(--mute);font-size:14px}.calc dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.bars .br{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.6em;gap:8px;align-items:center;padding:3px 0;cursor:pointer;border-radius:6px}
-.bars .br:hover,.bars .br.sel{background:var(--soft)}
-.bars .lb{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.track{position:relative;height:20px}
-.track .z{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--ink)}
-.track .t{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--red)}
-.track .b{position:absolute;top:3px;height:14px;border-radius:3px}
-.bars .vv{font-size:13px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.gb{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
-.gb .two div{height:10px;border-radius:3px;margin:2px 0}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
-.heat td{text-align:center;font-size:13px;font-variant-numeric:tabular-nums;padding:7px 4px;border:2px solid var(--panel);white-space:nowrap}
-.heat th{font-size:12px;text-align:center;padding:4px}
-.heat td.bn{text-align:left;font-weight:600}
-details{border-bottom:1px solid var(--line);padding:6px 0}
-summary{cursor:pointer;padding:6px 0;font-weight:600}
-.login{min-height:calc(100vh - 40px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
-.login .hero{background:var(--navy);color:#fff;padding:clamp(28px,6vw,72px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center}
-.login .hero p{opacity:.85;max-width:52ch}
-.flow{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
-.flow span{border:1px solid currentColor;border-radius:99px;padding:4px 11px;font-size:13px;opacity:.9}
-.flow span.r{background:var(--yellow);border-color:var(--yellow);color:#1F2937;opacity:1;font-weight:600}
-.hero .logo b{font-size:44px}.hero .logo{padding:0 0 10px}.hero h1{color:#fff}
-.login .form{padding:clamp(28px,6vw,72px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center;max-width:560px}
-.acc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:8px 0 16px}
-.acc button{text-align:left;height:auto;padding:10px 12px;line-height:1.3}
-.acc button.on{border-color:var(--btn);box-shadow:inset 0 0 0 2px var(--btn)}
-.acc small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.notice{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:14px}
-.pop{position:fixed;right:16px;top:118px;width:min(380px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;z-index:9;box-shadow:0 10px 30px #0004}
-.pop div{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;border:1px solid var(--yellow);padding:12px 18px;border-radius:10px;z-index:10;max-width:calc(100vw - 32px);font-size:15px}
-.mt{margin-top:12px}
-.big2{color:var(--hd);font-family:Prompt,system-ui,sans-serif;font-size:clamp(28px,3vw,36px);font-weight:700;line-height:1.1}
-.g3b{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start}
-.dz{border:2px dashed var(--steel);border-radius:10px;padding:14px;margin-top:10px;text-align:center}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-</head>
-<body>
-<div id="app"><p style="padding:24px">กำลังโหลด CAPEX Tracker mock-up…</p></div>
-<script>
-{
-/* ============ Reference data (from BOQ Excel "Costing Wash and Go / JetX") ============ */
-const CATS=[
- {id:'floor',name:'งานพื้น',grp:'ผู้รับเหมา',own:'EN'},
- {id:'sstruct',name:'งานโครงสร้างป้าย',grp:'ผู้รับเหมา',own:'EN'},
- {id:'elec',name:'ระบบไฟ',grp:'ผู้รับเหมา',own:'EN'},
- {id:'air',name:'ระบบลม',grp:'งานระบบ',own:'EN'},
- {id:'cctv',name:'ระบบกล้อง',grp:'งานระบบ',own:'EN'},
- {id:'water',name:'ระบบน้ำ',grp:'งานระบบ',own:'EN'},
- {id:'sdeco',name:'ระบบป้ายตกแต่ง',grp:'ป้าย',own:'PUR'},
- {id:'machine',name:'ระบบเครื่อง',grp:'เครื่อง',own:'PUR'}];
-const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
-const BRANDS={WAG:'Wash and Go',QW:'QW',JX:'JetX Moto'};
-/* WAG models 1-5 = columns 1-5 of sheet AR (WAG); QW assumed to use WAG BOQ */
-const WAGM={1:[67100,59895],2:[70400,50765],3:[75625,52195],4:[72325,52196],5:[79750,57145]};
-/* JetX: sheet AR (JX) standard1, standard2, Renovate */
-const JXM={1:['standard1',74400],2:['standard2',74800],3:['Renovate',63100]};
-const MACHINE={Normal:650000,Expensive:950000,'Normal Franchise':600000}; /* placeholder numbers */
-const LAYOUTS=['Bay','Drive Thru'],GRADES=['A','B','C','D'],BIZ=['COCO','Franchise','JV','DOJV'];
-const PROVS=['กรุงเทพฯ','นนทบุรี','ปทุมธานี','สมุทรปราการ','นครปฐม','ชลบุรี','ระยอง','เชียงใหม่','ขอนแก่น','นครราชสีมา','สงขลา','ภูเก็ต'];
-function boq(brand,model,machine){
-  const b={};
-  if(brand==='JX'){const m=JXM[model]||JXM[1];Object.assign(b,{floor:45000,sstruct:0,elec:30000,air:0,cctv:4000,water:26000,sdeco:m[1]});}
-  else{const m=WAGM[model]||WAGM[1];Object.assign(b,{floor:61026,sstruct:m[0],elec:10000,air:0,cctv:4000,water:56000,sdeco:m[1]});}
-  b.machine=MACHINE[machine]||0;return b;}
-function modelLabel(brand,m){return brand==='JX'?`Model ${m} (${(JXM[m]||['-'])[0]})`:`Model ${m}`}
-function modelsFor(brand){return brand==='JX'?[1,2,3]:[1,2,3,4,5]}
-
-const ROLES={BD:'BD',EN:'EN (วิศวกรรม)',PUR:'จัดซื้อ',AC:'AC (บัญชี)',MGT:'Management'};
-const USERS=[
- {id:'u1',email:'bd@demo.local',name:'คุณบีดี',role:'BD',brands:['WAG','QW','JX']},
- {id:'u2',email:'en.wag@demo.local',name:'คุณวิศวะ (WAG/QW)',role:'EN',brands:['WAG','QW']},
- {id:'u3',email:'en.jx@demo.local',name:'คุณเจ็ท (JetX)',role:'EN',brands:['JX']},
- {id:'u4',email:'pur@demo.local',name:'คุณจัดซื้อ',role:'PUR',brands:['WAG','QW','JX']},
- {id:'u5',email:'ac@demo.local',name:'คุณบัญชี',role:'AC',brands:['WAG','QW','JX']},
- {id:'u6',email:'mgt@demo.local',name:'คุณผู้บริหาร',role:'MGT',brands:['WAG','QW','JX']}];
-const VIEWS={
- dashboard:{t:'Dashboard',r:['AC','MGT']},
- branches:{t:'สาขา',r:['BD','EN','PUR','AC','MGT']},
- 'new-branch':{t:'BD: สร้างสาขาใหม่',r:['BD']},
- quote:{t:'Quote Check',r:['EN','PUR']},
- approvals:{t:'อนุมัติ (Approval)',r:['AC','MGT']},
- requests:{t:'คำขออนุมัติของฉัน',r:['EN','PUR']},
- po:{t:'เปิด PO',r:['PUR']},
- pos:{t:'PO ที่เปิดแล้ว',r:['BD','EN','AC','MGT']},
- nav:{t:'Upload NAV',r:['AC']},
- budget:{t:'ขอแก้ Budget',r:['PUR']},
- budgethist:{t:'ประวัติ Budget',r:['PUR','AC','MGT']},
- tiers:{t:'ตั้งค่า Threshold',r:['AC']},
- audit:{t:'Audit log',r:['AC','MGT']}};
-const HOME={BD:'branches',EN:'quote',PUR:'quote',AC:'dashboard',MGT:'dashboard'};
-
-/* ============ helpers ============ */
+/* CAPEX Tracker browser app. State comes from /api/state (Neon Postgres); every change is sent to
+   /api/action and checked on the server. This file only renders and collects input. */
+import {CATS,CAT,BRANDS,WAGM,JXM,MACHINE,LAYOUTS,GRADES,BIZ,PROVS,boq,modelLabel,modelsFor,ROLES,VIEWS,HOME,esc,fm,fb,fp,pad,nowStr,br,varPct,tierOf,TIERTXT,APR,APN,cellOf,cellsOf,branchSum,topVendor} from './domain.mjs?v=5';
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
 const $=s=>document.querySelector(s);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fm=n=>Math.round(n||0).toLocaleString('th-TH');
-const fb=n=>'฿'+fm(n);
-const fp=v=>v===Infinity?'ไม่มี budget':(v>0?'+':'')+v.toFixed(1)+'%';
-const pad=(n,l=2)=>String(n).padStart(l,'0');
-function nowStr(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
-function rnd(seed){let x=Math.sin(seed)*10000;return x-Math.floor(x)}
-
-/* ============ seed ============ */
-function seed(){
-  const S={v:4,session:null,tiers:{t1:5,t2:10},branches:[],quotes:[],nav:[],uploads:[],audit:[],notes:[],budgetReqs:[],seq:{q:0,po:0,br:0}};
-  const B=[
-   ['WAG-001','ลาดพร้าว 71','WAG','กรุงเทพฯ','Drive Thru','A',5,'COCO','Expensive','done','2026-09-02'],
-   ['WAG-002','รังสิต คลอง 3','WAG','ปทุมธานี','Bay','B',1,'Franchise','Normal Franchise','done','2026-09-15'],
-   ['WAG-003','ติวานนท์','WAG','นนทบุรี','Drive Thru','A',3,'COCO','Normal','build','2026-10-06'],
-   ['WAG-004','บ้านสวน','WAG','ชลบุรี','Bay','C',2,'JV','Normal','done','2026-10-20'],
-   ['WAG-005','หางดง','WAG','เชียงใหม่','Drive Thru','B',4,'DOJV','Normal','build','2026-11-03'],
-   ['WAG-006','มิตรภาพ','WAG','ขอนแก่น','Bay','D',1,'Franchise','Normal Franchise','new','2026-12-10'],
-   ['QW-001','เทพารักษ์','QW','สมุทรปราการ','Bay','B',2,'COCO','Normal','done','2026-09-22'],
-   ['QW-002','พุทธมณฑลสาย 4','QW','นครปฐม','Drive Thru','A',3,'COCO','Expensive','build','2026-11-12'],
-   ['JX-001','บางกะปิ','JX','กรุงเทพฯ','Bay','B',1,'COCO','Normal','done','2026-09-08'],
-   ['JX-002','หาดใหญ่','JX','สงขลา','Bay','C',2,'Franchise','Normal Franchise','done','2026-10-13'],
-   ['JX-003','ระยอง เมือง','JX','ระยอง','Bay','B',3,'COCO','Normal','build','2026-11-24']];
-  const V={floor:['หจก. พื้นแกร่ง','บจก. คอนกรีตเร็ว'],sstruct:['บจก. สตีลไซน์','หจก. โครงเหล็กไทย'],elec:['หจก. ไฟฟ้ารุ่งเรือง'],air:['บจก. แอร์โปร'],cctv:['บจก. ซีซีทีวีพลัส'],water:['บจก. วอเตอร์เทค','หจก. ประปาช่าง'],sdeco:['ร้านป้ายดีไซน์','บจก. ไซน์อาร์ต'],machine:['บจก. วอชแมชชีน (ราคากลาง)']};
-  B.forEach((r,i)=>{
-    const [code,name,brand,prov,layout,grade,model,biz,machine,stage,at]=r;
-    const b={id:code,code,name,brand,prov,layout,grade,model,biz,machine,stage,createdAt:at+' 10:00',createdBy:'u1',budget:boq(brand,model,machine)};
-    S.branches.push(b);
-    S.audit.push({at:b.createdAt,by:'u1',act:'สร้างสาขา',ref:code,detail:`${modelLabel(brand,model)}, Machine ${machine}`});
-  });
-  /* special cases: [code,cat,factor,status,vendorIdx,reason] */
-  const SP={
-   'WAG-001|floor':[1.14,'approved',0,'พื้นที่ต้องถมดินเพิ่ม 30 ซม.'],
-   'WAG-001|sdeco':[1.07,'approved',1,'เพิ่มป้าย Awareness 2 ข้าง'],
-   'WAG-002|water':[1.03,'passed',1],
-   'WAG-003|sstruct':[1.08,'pending',0,'ราคาเหล็กขึ้น ต่อรองแล้วลดได้ 4%'],
-   'WAG-003|air':[18000,'pending',0,'ระบบลมยังไม่มี budget ใน BOQ'],
-   'WAG-004|floor':[1.12,'rejected',0,'ขอเทพื้นหนาขึ้น'],
-   'WAG-005|water':[1.18,'approved',0,'ต้องเจาะบ่อบาดาล ไม่มีน้ำประปา'],
-   'QW-001|sstruct':[1.06,'approved',1,'ป้ายขวาเสาคู่ยาว 6 m'],
-   'QW-002|floor':[1.11,'pending',1,'งานรื้อพื้นเดิม'],
-   'JX-002|floor':[1.12,'rejected',0,'ค่าแรงต่างจังหวัด'],
-   'JX-001|sdeco':[1.04,'passed',0]};
-  let day=0;
-  S.branches.forEach((b,bi)=>{
-    if(b.stage==='new')return;
-    CATS.forEach((c,ci)=>{
-      const bud=b.budget[c.id];const key=b.code+'|'+c.id;const sp=SP[key];
-      if(!bud&&!sp)return;
-      if(b.stage==='build'&&ci>=5&&!sp&&c.id!=='machine')return; /* in-progress branches: later categories not quoted yet */
-      const f=sp?sp[0]:(c.id==='machine'?1:0.95+rnd(bi*13+ci*7)*0.1);
-      const amt=sp&&sp[0]>100?sp[0]:Math.round(bud*f/100)*100;
-      const vendor=V[c.id][(sp?sp[2]:bi)%V[c.id].length];
-      const status=sp?sp[1]:'passed';
-      const by=c.own==='PUR'?'u4':(b.brand==='JX'?'u3':'u2');
-      const d=new Date(b.createdAt.slice(0,10)+'T09:00:00');d.setDate(d.getDate()+7+ci*2);
-      const at=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} 1${ci%10}:00`;
-      const q=mkQuote(S,b,c.id,vendor,amt,by,at,status,sp?sp[3]||'':'');
-      if(status==='rejected'){ /* renegotiated after reject */
-        const a2=Math.round(bud*1.04/100)*100;
-        const q2=mkQuote(S,b,c.id,vendor,a2,by,at.replace(/ ..:/,' 16:'),'passed','');
-        q2.hist=[{amt:amt,at,note:'Rejected โดยผู้อนุมัติ'}];
-      }
-    });
-  });
-  /* POs for passed/approved quotes (except newest build branches partly) */
-  S.quotes.forEach(q=>{
-    const b=br(S,q.branch);
-    if((q.status==='passed'||q.status==='approved')&&(b.stage==='done'||rnd(q.n)>0.45)){q.po='PO-'+pad(++S.seq.po,5);q.poAt=q.at;q.poFiles=[{name:`PO_${q.po}.pdf`,size:90000+q.n*500,type:'application/pdf'}];}
-  });
-  /* actuals already imported for done branches */
-  S.quotes.forEach(q=>{
-    const b=br(S,q.branch);
-    if(q.po&&b.stage==='done'){
-      let amt=q.amt;if(q.branch==='WAG-002'&&q.cat==='floor')amt=Math.round(q.amt*1.05);
-      S.nav.push({po:q.po,quote:q.id,branch:q.branch,cat:q.cat,vendor:q.vendor,amt,date:'2026-12-14',flags:amt!==q.amt?['diff']:[]});
-    }
-  });
-  S.nav.push({po:'PO-90011',quote:'',branch:'JX-001',cat:'elec',vendor:'หจก. ไฟฟ้ารุ่งเรือง',amt:6500,date:'2026-12-14',flags:['noquote']});
-  S.uploads.push({at:'2026-12-14 17:30',by:'u5',file:'NAV_PO_2026-12-14.csv',rows:S.nav.length,flags:2});
-  S.audit.push({at:'2026-12-14 17:30',by:'u5',act:'Upload NAV',ref:'NAV_PO_2026-12-14.csv',detail:`${S.nav.length} แถว, flag 2`});
-  /* a budget edit history example */
-  const mkBR=(code,cat,nv,reason,at,status,dat,note,ack)=>{const b=br(S,code);const id='BR-'+pad(++S.seq.br,4);const r={id,branch:code,cat,old:b.budget[cat],new:nv,reason,by:'u4',at,status,decision:null,ack:null};
-    if(status!=='pending')r.decision={by:'u6',at:dat,note};
-    if(status==='approved'){b.budget[cat]=nv;if(ack)r.ack={by:'u5',at:ack};else S.notes.push({to:'AC',at:dat,text:`Management อนุมัติแก้ Budget ${code} ${CAT[cat].name} รอ AC รับทราบ`})}
-    S.budgetReqs.push(r);
-    S.audit.push({at,by:'u4',act:'ขอแก้ Budget',ref:`${id} · ${code} · ${CAT[cat].name}`,detail:`${fb(r.old)} → ${fb(nv)} (${reason})`});
-    if(r.decision)S.audit.push({at:dat,by:'u6',act:status==='approved'?'อนุมัติแก้ Budget':'Reject แก้ Budget',ref:id,detail:note});
-    if(ack)S.audit.push({at:ack,by:'u5',act:'AC รับทราบ Budget',ref:id,detail:''});};
-  mkBR('WAG-005','elec',12000,'ไฟฟ้าชั่วคราวภูมิภาค','2026-11-05 14:20','approved','2026-11-05 16:00','อนุมัติ','2026-11-06 09:30');
-  mkBR('WAG-006','sdeco',64000,'ราคาป้าย LED ขึ้น','2026-12-17 10:15','approved','2026-12-18 09:00','อนุมัติ',null);
-  mkBR('JX-003','water',30000,'ต้องต่อท่อประปาเพิ่ม 40 เมตร','2026-12-20 15:40','pending');
-  S.notes.push({to:'MGT',at:'2026-12-18 09:10',text:'มี quote เกิน 10% และคำขอแก้ Budget รออนุมัติ ดูที่เมนูอนุมัติ'});S.notes.push({to:'AC',at:'2026-12-18 09:11',text:'มี quote เกิน 5% ถึง 10% รออนุมัติ ดูที่เมนูอนุมัติ'});
-  S.audit.sort((a,b)=>a.at<b.at?1:-1);
-  return S;
-}
-function mkQuote(S,b,cat,vendor,amt,by,at,status,reason){
-  const n=++S.seq.q;const id='Q-'+pad(n,4);
-  const cs=cellOf(S,b,cat);const v=varPct(b.budget[cat],cs.com+amt);
-  const q={id,n,branch:b.code,cat,vendor,amt,by,at,status,reason,var:v,tier:tierOf(S,v),budgetAt:b.budget[cat],comAt:cs.com,hist:[],po:'',decision:null,files:[{name:`Quotation_${id}_${b.code}.pdf`,size:120000+n*1000,type:'application/pdf'}]};
-  if(status==='approved'||status==='rejected')q.decision={by:q.tier===1?'u5':'u6',at:at.replace(/ ..:/,' 15:'),note:status==='rejected'?'ให้ต่อรองใหม่ ไม่เกิน 5%':'อนุมัติ'};
-  S.quotes.push(q);
-  S.audit.push({at,by,act:'Quote check',ref:`${id} · ${b.code} · ${CAT[cat].name}`,detail:`${fb(amt)} (${fp(v)})`});
-  if(q.decision)S.audit.push({at:q.decision.at,by:q.decision.by,act:status==='approved'?'Approve':'Reject',ref:id,detail:q.decision.note});
-  return q;
-}
-function br(S,code){return S.branches.find(b=>b.code===code)}
-function varPct(budget,amt){return budget>0?(amt-budget)/budget*100:(amt>0?Infinity:0)}
-function tierOf(S,v){return v<=S.tiers.t1?0:(v<=S.tiers.t2?1:2)}
-const TIERTXT=['ไม่ต้องอนุมัติ','ต้องอนุมัติ → AC','ต้องอนุมัติ → Management'];
-const APR=['','AC','MGT'],APN=['','AC (บัญชี)','Management'];
+let USERS=[];
 function pendFor(role){return S.quotes.filter(q=>q.status==='pending'&&APR[q.tier]===role).length+(role==='MGT'?S.budgetReqs.filter(r=>r.status==='pending').length:0)}
-function cellOf(S,b,cat){
-  const qs=S.quotes.filter(q=>q.branch===b.code&&q.cat===cat);
-  const com=qs.filter(q=>q.status==='passed'||q.status==='approved').reduce((a,q)=>a+q.amt,0);
-  const pend=qs.filter(q=>q.status==='pending').reduce((a,q)=>a+q.amt,0);
-  const act=S.nav.filter(r=>r.branch===b.code&&r.cat===cat).reduce((a,r)=>a+r.amt,0);
-  const bud=b.budget[cat]||0;const exp=Math.max(com,act);
-  return {bud,com,pend,act,exp,eac:exp>0?exp:bud,v:varPct(bud,exp),qs};
-}
-function cellsOf(S,b){const o={};CATS.forEach(c=>o[c.id]=cellOf(S,b,c.id));return o}
-function branchSum(S,b){const cs=cellsOf(S,b);let bud=0,eac=0,act=0,com=0;CATS.forEach(c=>{bud+=cs[c.id].bud;eac+=cs[c.id].eac;act+=cs[c.id].act;com+=cs[c.id].com});
-  const flags=CATS.filter(c=>cs[c.id].exp>0&&cs[c.id].v>S.tiers.t1).map(c=>{const top=topVendor(cs[c.id].qs);return {cat:c.id,v:cs[c.id].v,vendor:top}});
-  return {cs,bud,eac,act,com,v:varPct(bud,eac),flags}}
-function topVendor(qs){const m={};qs.filter(q=>q.status!=='rejected').forEach(q=>m[q.vendor]=(m[q.vendor]||0)+q.amt);return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]?.[0]||'-'}
-
 /* ============ state ============ */
-const KEY='capex-mock-v1';
 let S;const UI={poFiles:{},f:{brand:'',prov:'',layout:'',model:'',month:''},sel:'',bsel:'',qf:{branch:'',cat:'',vendor:'',amt:'',note:'',reason:''},nb:null,pop:false,navText:'',lastImport:null,bb:''};
-function load(){try{const t=localStorage.getItem(KEY);if(t){const s=JSON.parse(t);if(s&&s.v===4)return s}}catch(e){}return null}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const me=()=>USERS.find(u=>u.id===S.session);
+const me=()=>S.me;
+function prep(s){s.quotes.forEach(q=>{if(q.var==null)q.var=Infinity});USERS=s.users;return s}
+let busy=false;
+async function act(type,payload){
+  if(busy){toast('กำลังบันทึก รอสักครู่');return null}
+  busy=true;document.body.style.cursor='progress';
+  try{const r=await fetch('/api/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type,payload}),credentials:'same-origin'});
+    if(r.status===401||r.redirected){location.href='/auth/sign-in';return null}
+    const d=await r.json().catch(()=>({error:'ตอบกลับจาก server ไม่ถูกต้อง'}));
+    if(!r.ok){toast(d.error||'บันทึกไม่สำเร็จ');return null}
+    S=prep(d.state);return d.result||{};
+  }catch(e){toast('เชื่อมต่อ server ไม่ได้ ลองใหม่');return null}
+  finally{busy=false;document.body.style.cursor=''}
+}
 const uname=id=>USERS.find(u=>u.id===id)?.name||id;
 function scope(){const u=me();return S.branches.filter(b=>u.brands.includes(b.brand))}
-function log(act,ref,detail){S.audit.unshift({at:nowStr(),by:S.session,act,ref,detail})}
-function note(to,text){S.notes.unshift({to,at:nowStr(),text})}
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 
 /* ============ shell ============ */
@@ -334,7 +34,7 @@ function todoOf(u){
   if(u.role==='EN')return {n:myQuotes().filter(q=>q.status==='rejected'&&!S.quotes.some(x=>x.n>q.n&&x.branch===q.branch&&x.cat===q.cat&&x.status!=='rejected')).length,h:'requests'};
   return {n:0,h:'branches'};
 }
-function protoBar(){return '<div class="proto">Prototype — ข้อมูลจำลอง (Mock data) · ไม่ได้เชื่อม NAV / ระบบ BD จริง · Login จำลอง · ไม่ใช่ Production</div>'}
+function protoBar(){return '<div class="proto">Prototype — ข้อมูลตัวอย่าง (Sample data) · เก็บใน Neon Postgres · ยังไม่เชื่อม NAV / ระบบ BD จริง</div>'}
 function render(){
   const app=$('#app');
   if(!S.session){app.innerHTML=protoBar()+vLogin();return}
@@ -343,12 +43,11 @@ function render(){
   const myNotes=S.notes.filter(n=>n.to===u.role||n.to===u.id);const td=todoOf(u);
   const items=Object.entries(VIEWS).filter(([k,x])=>x.r.includes(u.role)).map(([k,x])=>`<a href="#${k}" data-a="nav" class="${k===v?'on':''}"><span>${x.t}</span>${k==='approvals'&&pendFor(u.role)?`<span class="tag">${pendFor(u.role)}</span>`:''}${k==='budgethist'&&u.role==='AC'&&unack()?`<span class="tag">${unack()}</span>`:''}${k==='requests'&&myQuotes().filter(q=>q.status==='pending').length?`<span class="tag">${myQuotes().filter(q=>q.status==='pending').length}</span>`:''}</a>`).join('');
   app.innerHTML=`${protoBar()}<div class="shell ${UI.nav?'navopen':''}">
-   <aside class="side" id="side"><div class="logo"><b>CAPEX</b><span>Tracker</span><small>Capital Budget Control · DRT</small></div><nav aria-label="เมนูหลัก">${items}</nav><div class="sfoot">v0.4 prototype · Mock data</div></aside>
+   <aside class="side" id="side"><div class="logo"><b>CAPEX</b><span>Tracker</span><small>Capital Budget Control · DRT</small></div><nav aria-label="เมนูหลัก">${items}</nav><div class="sfoot">v0.5 · Neon + Vercel · Sample data</div></aside>
    <div class="scrim" data-a="navclose"></div>
    <div class="body"><header class="top2"><button class="burger" data-a="navopen" aria-label="เปิดเมนู">☰ เมนู</button><span class="sp"></span>
     <a class="todo" href="#${td.h}">งานรอฉัน <i>${td.n}</i></a>
     <div class="uinfo"><b>${esc(u.name)}</b><span>${ROLES[u.role]}${u.brands.length<3?' · '+u.brands.map(x=>BRANDS[x]).join(', '):''}</span></div>
-    <select id="sw" data-a2="sw" aria-label="สลับผู้ใช้ (demo)">${USERS.map(x=>`<option value="${x.id}" ${x.id===u.id?'selected':''}>${ROLES[x.role]} · ${esc(x.name)}</option>`).join('')}</select>
     <button data-a="pop" aria-label="การแจ้งเตือน">แจ้งเตือน${myNotes.length?' ('+myNotes.length+')':''}</button>
     <button data-a="logout">ออก</button></header>
    ${UI.pop?`<div class="pop"><h3>การแจ้งเตือนในระบบ</h3>${myNotes.map(n=>`<div><span class="small">${esc(n.at)}</span><br>${esc(n.text)}</div>`).join('')||'<p class="muted">ไม่มีการแจ้งเตือน</p>'}</div>`:''}
@@ -361,7 +60,7 @@ function unack(){return S.budgetReqs.filter(r=>r.status==='approved'&&!r.ack).le
 /* ============ demo banners ============ */
 function banner(u,v){
   const pend=S.quotes.filter(q=>q.status==='pending');
-  if(UI.sent&&(u.role==='EN'||u.role==='PUR')&&v==='quote'){const q=S.quotes.find(x=>x.id===UI.sent);if(q&&q.status==='passed')return `<div class="card" style="border:2px solid var(--ok)"><h2>${q.id} ผ่าน ส่งต่อจัดซื้อแล้ว</h2><p>อยู่ในเพดาน ${S.tiers.t1}% ไม่ต้องขออนุมัติ quote และไฟล์แนบ ${(q.files||[]).length} ไฟล์ไปอยู่ในคิว <b>"เปิด PO"</b> ของจัดซื้อแล้ว</p><div class="row"><button class="pri" data-a="aspur">ไปดูคิวเปิด PO ของจัดซื้อ (demo)</button><button class="ghost" data-a="closesent">ปิด</button></div></div>`;if(q&&q.status==='pending')return `<div class="card" style="border:2px solid var(--red)"><h2>${q.id} ส่งให้ ${APN[q.tier]} อนุมัติแล้ว</h2><p>Quote นี้ทำให้ Variance เกิน ${S.tiers.t1}% สถานะตอนนี้คือ <span class="pill p-pend">Pending</span> จัดซื้อยังเปิด PO ไม่ได้จนกว่า ${APN[q.tier]} จะ Approve ดูสถานะได้ที่เมนู "คำขออนุมัติของฉัน" และผลจะแจ้งกลับในปุ่ม "แจ้งเตือน"</p><div class="row"><button class="red" data-a="asmgt">ไปดูในมุม ${APN[q.tier]} (demo)</button><button class="ghost" data-a="closesent">ปิด</button></div></div>`}
+  if(UI.sent&&(u.role==='EN'||u.role==='PUR')&&v==='quote'){const q=S.quotes.find(x=>x.id===UI.sent);if(q&&q.status==='passed')return `<div class="card" style="border:2px solid var(--ok)"><h2>${q.id} ผ่าน ส่งต่อจัดซื้อแล้ว</h2><p>อยู่ในเพดาน ${S.tiers.t1}% ไม่ต้องขออนุมัติ quote และไฟล์แนบ ${(q.files||[]).length} ไฟล์ไปอยู่ในคิว <b>"เปิด PO"</b> ของจัดซื้อแล้ว</p><div class="row"><button class="ghost" data-a="closesent">ปิด</button></div></div>`;if(q&&q.status==='pending')return `<div class="card" style="border:2px solid var(--red)"><h2>${q.id} ส่งให้ ${APN[q.tier]} อนุมัติแล้ว</h2><p>Quote นี้ทำให้ Variance เกิน ${S.tiers.t1}% สถานะตอนนี้คือ <span class="pill p-pend">Pending</span> จัดซื้อยังเปิด PO ไม่ได้จนกว่า ${APN[q.tier]} จะ Approve ดูสถานะได้ที่เมนู "คำขออนุมัติของฉัน" และผลจะแจ้งกลับในปุ่ม "แจ้งเตือน"</p><div class="row"><button class="ghost" data-a="closesent">ปิด</button></div></div>`}
   if((u.role==='MGT'||u.role==='AC')&&v!=='approvals'&&pendFor(u.role)){const pq=S.quotes.filter(q=>q.status==='pending'&&APR[q.tier]===u.role).length,pb=u.role==='MGT'?S.budgetReqs.filter(r=>r.status==='pending').length:0;return `<div class="card" style="border:2px solid var(--red)"><div class="row" style="align-items:center"><div><h2 style="margin:0">มี ${pq+pb} รายการรอท่านอนุมัติ</h2><p class="muted" style="margin:0">quote ${u.role==='AC'?`เกิน ${S.tiers.t1}% ถึง ${S.tiers.t2}%`:`เกิน ${S.tiers.t2}%`}: ${pq}${u.role==='MGT'?` · ขอแก้ Budget: ${pb}`:''}</p></div><a href="#approvals"><button class="red">ไปหน้าอนุมัติ</button></a></div></div>`}
   return '';
 }
@@ -378,7 +77,7 @@ function vLogin(){
   return `<div class="login"><section class="hero"><div class="logo"><b>CAPEX</b><span>Tracker</span><small>Capital Budget Control · DRT</small></div><h1 style="margin-top:14px">ควบคุมงบก่อนเปิด PO</h1>
   <p>ควบคุมงบลงทุนสาขาใหม่ของ Wash and Go, QW และ JetX Moto ตั้งแต่ BD สร้างสาขา จนถึง Dashboard Budget vs Actual ทุกใบเสนอราคาถูกเทียบกับ Budget ก่อนจัดซื้อเปิด PO</p>
   <div class="flow"><span>BD สร้างสาขา</span><span>Budget อัตโนมัติจาก BOQ</span><span>EN/จัดซื้อ Quote Check</span><span class="r">เกิน 5% → AC · เกิน 10% → Management</span><span>จัดซื้อเปิด PO</span><span>AC upload NAV</span><span>Dashboard</span></div>
-  <p class="small" style="color:inherit;opacity:.7">Phase 1 mock-up สำหรับ thesis ใช้ข้อมูลตัวอย่างจาก BOQ Excel ไม่เชื่อม NAV หรือระบบ BD จริง</p></section>
+  <p class="small" style="color:inherit;opacity:.7">Phase 1 mock-up สำหรับ thesis ใช้ข้อมูลตัวอย่าง (sample) ไม่เชื่อม NAV หรือระบบ BD จริง</p></section>
   <section class="form"><h2>Demo 5 ขั้นตอน</h2><p class="muted">กดชื่อขั้นเพื่อเข้าระบบเป็น user นั้นทันที สลับ user ได้ตลอดจากมุมขวาบน</p>
   <div style="display:grid;gap:8px;margin-bottom:22px">${GUIDE.map(g=>`<button data-a="go" data-id="${g[0]}" style="text-align:left;height:auto;padding:10px 12px;line-height:1.35"><b>${g[1]}</b><br><span class="small">${g[2]}</span></button>`).join('')}</div>
   <h2>เข้าสู่ระบบ</h2><p class="muted">เลือกบัญชีทดลองของแต่ละฝ่าย</p>
@@ -566,10 +265,10 @@ function qCalc(){
 }
 
 function filesFor(ref){const [k,id]=ref.split(':');if(k==='form')return UI.qf.files||(UI.qf.files=[]);if(k==='po')return UI.poFiles[id]||(UI.poFiles[id]=[]);const q=S.quotes.find(x=>x.id===id);if(!q)return[];return k==='pq'?(q.poFiles||[]):(q.files||[])}
-function fileChips(fs,rm,ref){return fs.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${fs.map((x,i)=>`<span class="pill" style="display:inline-flex;gap:6px;align-items:center">${x.data?`<a href="#" data-a="viewfile" data-ref="${ref}" data-i="${i}" style="text-decoration:underline">${esc(x.name)}</a>`:esc(x.name)} <span class="small">${Math.max(1,Math.round(x.size/1024))} KB</span>${rm?`<button type="button" data-a="rmfile" data-ref="${ref}" data-i="${i}" aria-label="ลบไฟล์" style="min-height:28px;padding:0 8px">×</button>`:''}</span>`).join('')}</div>`:(rm?'':'<div class="small" style="margin-top:4px">ไม่มีไฟล์แนบ</div>')}
+function fileChips(fs,rm,ref){return fs.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${fs.map((x,i)=>`<span class="pill" style="display:inline-flex;gap:6px;align-items:center">${x.id&&x.hasData?`<a href="/api/file/${encodeURIComponent(x.id)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(x.name)}</a>`:esc(x.name)} <span class="small">${Math.max(1,Math.round(x.size/1024))} KB</span>${rm?`<button type="button" data-a="rmfile" data-ref="${ref}" data-i="${i}" aria-label="ลบไฟล์" style="min-height:28px;padding:0 8px">×</button>`:''}</span>`).join('')}</div>`:(rm?'':'<div class="small" style="margin-top:4px">ไม่มีไฟล์แนบ</div>')}
 function qFiles(q){return fileChips(q.files||[],false,'q:'+q.id)}
 function poFilesOf(q){return fileChips(q.poFiles||[],false,'pq:'+q.id).replace('ไม่มีไฟล์แนบ','ยังไม่มีไฟล์ PO')}
-function readFiles(list){return Promise.all([...list].map(f=>new Promise(res=>{const o={name:f.name,size:f.size,type:f.type};if(f.type.startsWith('image/')&&f.size<400000){const r=new FileReader();r.onload=()=>{o.data=r.result;res(o)};r.onerror=()=>res(o);r.readAsDataURL(f)}else res(o)})))}
+function readFiles(list){return Promise.all([...list].map(f=>new Promise(res=>{const o={name:f.name,size:f.size,type:f.type};if(f.size>2400000){toast(`${f.name} ใหญ่เกิน 2.4 MB`);res(null);return}const r=new FileReader();r.onload=()=>{o.data=r.result;res(o)};r.onerror=()=>res(null);r.readAsDataURL(f)}))).then(a=>a.filter(Boolean))}
 function rerenderFiles(ref){const [k,id]=ref.split(':');if(k==='form'){const e=$('#qfiles');if(e)e.innerHTML=fileChips(filesFor(ref),true,ref);refreshCalc()}else if(k==='po'){const e=$('#pfl-'+id);if(e)e.innerHTML=fileChips(filesFor(ref),true,ref)}}
 
 /* ============ approvals ============ */
@@ -592,16 +291,13 @@ function vAppr(){
 
 function poSummary(q){const ap=q.decision?`${uname(q.decision.by)} (${q.decision.at})`:'ไม่ต้องอนุมัติ (ไม่เกิน '+S.tiers.t1+'% ของ Budget)';
   return `PO: ${q.po}\nวันที่เปิด: ${q.poAt||'-'}\nสาขา: ${q.branch} ${(S.branches.find(b=>b.code===q.branch)||{}).name||''}\nรายการ: ${CAT[q.cat].name}\nSupplier: ${q.vendor}\nยอด (ก่อน VAT): ${fb(q.amt)}\nอ้างอิงใบเสนอราคา: ${q.id}\nผู้อนุมัติ: ${ap}\nผู้เปิด PO: ${q.poBy?uname(q.poBy):'จัดซื้อ'}`}
-function expDoc(q,k){const fs=(k==='po'?q.poFiles:q.files)||[];const f=fs[0];const title=k==='po'?'ใบสั่งซื้อ (PO)':'ใบเสนอราคา / Invoice';
+function expDoc(q,k){const fs=(k==='po'?q.poFiles:q.files)||[];const f=fs[0];if(f&&f.hasData){window.open('/api/file/'+encodeURIComponent(f.id),'_blank','noopener');return}const title=k==='po'?'ใบสั่งซื้อ (PO)':'ใบเสนอราคา / Invoice';
   const m=document.createElement('div');m.className='pop';m.style.cssText='top:60px;left:50%;transform:translateX(-50%);width:min(560px,94vw);max-height:84vh;overflow:auto;z-index:99';
   const body=f&&f.data?`<img alt="" src="${f.data}" style="max-width:100%">`:`<div style="border:1px dashed #9ca3af;border-radius:10px;padding:14px;background:#fff;color:#111"><b>${title} (ตัวอย่างจำลอง)</b><pre style="white-space:pre-wrap;font:inherit;margin:8px 0 0">${esc(poSummary(q))}</pre></div>`;
-  m.innerHTML=`<h3>${esc(f?f.name:title)}</h3><p class="small">Mock-up: ไฟล์จริงที่แนบจะเปิด/ดาวน์โหลดตรงนี้ ในระบบจริงปุ่มนี้ดาวน์โหลดไฟล์ต้นฉบับ (PDF) จาก server</p>${body}<p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pri" data-x="dl">ลองดาวน์โหลด</button><button type="button" data-x="cp">คัดลอกสรุป</button><button type="button" data-x="cl">ปิด</button></p>`;
+  m.innerHTML=`<h3>${esc(f?f.name:title)}</h3><p class="small">ข้อมูลตัวอย่าง: รายการนี้ไม่มีไฟล์จริงแนบ ระบบจึงแสดงสรุปแทน ไฟล์ที่ upload จริงจะเปิดจาก server</p>${body}<p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pri" data-x="dl">ลองดาวน์โหลด</button><button type="button" data-x="cp">คัดลอกสรุป</button><button type="button" data-x="cl">ปิด</button></p>`;
   m.querySelector('[data-x=cl]').onclick=()=>m.remove();
   m.querySelector('[data-x=cp]').onclick=()=>copyTxt(poSummary(q));
-  m.querySelector('[data-x=dl]').onclick=async()=>{try{const D=window.claude&&claude.use?await claude.use('downloads'):null;if(!D){toast('ดาวน์โหลดไม่ได้ในมุมมองนี้ ใช้ "คัดลอกสรุป" แทน');return}
-    let data,name;if(f&&f.data){const a=f.data.split(',');const bin=atob(a[1]||'');const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);data=new Blob([u]);name=f.name}
-    else{const base=(f?f.name:q.po+'.pdf').replace(/\.[a-z]+$/i,'');name=base+'_ตัวอย่าง.html';data=`<!doctype html><meta charset="utf-8"><title>${esc(base)}</title><body style="font-family:sans-serif;max-width:640px;margin:24px auto"><h2>${title} (ตัวอย่างจำลองจาก Mock-up)</h2><pre style="font:inherit;white-space:pre-wrap">${esc(poSummary(q))}</pre></body>`}
-    await D.save({filename:name,data});toast('บันทึกไฟล์แล้ว')}catch(e){toast(e&&e.code==='declined'?'ยกเลิกการดาวน์โหลด':'ดาวน์โหลดไม่สำเร็จ ใช้ "คัดลอกสรุป" แทน')}};
+  m.querySelector('[data-x=dl]').onclick=()=>{const base=(f?f.name:q.po+'.pdf').replace(/\.[a-z]+$/i,'');const html=`<!doctype html><meta charset="utf-8"><title>${esc(base)}</title><body style="font-family:sans-serif;max-width:640px;margin:24px auto"><h2>${title} (ตัวอย่าง)</h2><pre style="font:inherit;white-space:pre-wrap">${esc(poSummary(q))}</pre></body>`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=base+'_ตัวอย่าง.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
   document.body.appendChild(m)}
 function copyTxt(t){const ok=()=>toast('คัดลอกสรุป PO แล้ว วางในอีเมล/LINE ถึง supplier ได้เลย');const fb2=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();const r=document.execCommand('copy');ta.remove();r?ok():toast('คัดลอกไม่สำเร็จ')}catch(e){toast('คัดลอกไม่สำเร็จ')}};try{navigator.clipboard.writeText(t).then(ok,fb2)}catch(e){fb2()}}
 function poList(){
@@ -642,26 +338,10 @@ function vNav(){
   <h3 class="mt">ประวัติการ upload</h3>${S.uploads.map(u=>`<p class="small">${esc(u.at)} · ${esc(u.file)} · ${u.rows} แถว · flag ${u.flags} · ${esc(uname(u.by))}</p>`).join('')}</section></div>`;
 }
 const FLAGTXT={noquote:'PO ไม่มี quote',diff:'ยอดต่างจาก quote',notapproved:'quote ยังไม่อนุมัติ',bad:'ข้อมูลไม่ครบ'};
-function importNav(text,file){
-  const lines=text.trim().split(/\r?\n/).filter(Boolean);if(lines.length<2){toast('ไม่พบข้อมูลในไฟล์');return}
-  const h=lines[0].split(',').map(s=>s.trim().toLowerCase());const ix=k=>h.indexOf(k);
-  const rows=[];
-  lines.slice(1).forEach(l=>{const c=l.split(',').map(s=>s.trim());const g=k=>ix(k)>=0?c[ix(k)]||'':'';
-    const r={po:g('po_no'),quote:g('quote_no'),branch:g('branch_code'),cat:g('category'),vendor:g('vendor'),amt:parseFloat(g('amount'))||0,date:g('po_date'),flags:[]};
-    const catBy=CATS.find(x=>x.id===r.cat||x.name===r.cat);r.cat=catBy?catBy.id:r.cat;
-    const q=S.quotes.find(x=>x.id===r.quote);
-    if(!r.quote||!q)r.flags.push('noquote');
-    else{r.branch=q.branch;r.cat=q.cat;if(Math.abs(q.amt-r.amt)>1)r.flags.push('diff');if(q.status==='pending'||q.status==='rejected')r.flags.push('notapproved');}
-    if(!r.po||!br(S,r.branch)||!CAT[r.cat])r.flags.push('bad');
-    rows.push(r);});
-  const good=rows.filter(r=>!r.flags.includes('bad'));
-  S.nav=S.nav.filter(x=>!good.some(r=>r.po===x.po)).concat(good);
-  good.forEach(r=>{const b=br(S,r.branch);if(b.stage==='build'&&CATS.every(c=>!b.budget[c.id]||cellOf(S,b,c.id).act>0))b.stage='done'});
-  const nf=rows.filter(r=>r.flags.length).length;
-  S.uploads.unshift({at:nowStr(),by:S.session,file:file||'วางข้อมูล CSV',rows:rows.length,flags:nf});
-  log('Upload NAV',file||'CSV',`${rows.length} แถว, flag ${nf}`);
-  if(nf)note('MGT',`NAV upload มี ${nf} PO ที่ถูก flag (ไม่มี quote / ยอดต่าง)`);
-  UI.lastImport={rows};save();render();toast(`Import ${rows.length} แถว · flag ${nf}`);
+async function importNav(text,file){
+  if(!text.trim()){toast('ไม่พบข้อมูลในไฟล์');return}
+  const r=await act('navImport',{text,file});if(!r)return;
+  const nf=r.rows.filter(x=>x.flags.length).length;UI.lastImport={rows:r.rows};UI.navText='';render();toast(`Import ${r.rows.length} แถว · flag ${nf}`);
 }
 
 /* ============ budget edit ============ */
@@ -699,7 +379,8 @@ function vTiers(){
   <tr><td>≤ <input id="t1" inputmode="decimal" value="${S.tiers.t1}" style="max-width:6em" aria-label="Threshold tier 1">%</td><td>ไม่ต้อง approve</td></tr>
   <tr><td>&gt; ${S.tiers.t1}% ถึง <input id="t2" inputmode="decimal" value="${S.tiers.t2}" style="max-width:6em" aria-label="Threshold tier 2">%</td><td>AC (บัญชี)</td></tr>
   <tr><td>&gt; ${S.tiers.t2}%</td><td>Management</td></tr></tbody></table>
-  <p class="mt"><button class="pri" data-a="savetier">บันทึก</button></p></section>`;
+  <p class="mt"><button class="pri" data-a="savetier">บันทึก</button></p></section>
+  <section class="card"><h2>ข้อมูลตัวอย่าง</h2><p class="muted">ล้างข้อมูลทั้งหมดใน database แล้วใส่ข้อมูลตัวอย่างชุดเริ่มต้นใหม่ (บัญชีผู้ใช้ไม่ถูกลบ)</p><button class="red" data-a="reset">รีเซ็ตข้อมูลตัวอย่าง</button></section>`;
 }
 
 /* ============ audit ============ */
@@ -711,16 +392,11 @@ function vAudit(){
 
 /* ============ events ============ */
 const app=$('#app');
-app.addEventListener('submit',e=>{
+app.addEventListener('submit',async e=>{
   e.preventDefault();
-  if(e.target.id==='lf'){const em=$('#em').value.trim().toLowerCase();const u=USERS.find(x=>x.email===em);if(!u){toast('ไม่พบบัญชีนี้ ใช้บัญชีทดลองด้านบน');return}
-    S.session=u.id;log('Login',ROLES[u.role],'mock login');save();location.hash=HOME[u.role];render();return}
   if(e.target.id==='nbf'){const n=UI.nb;if(!n.name.trim()||!n.prov){toast('กรอกชื่อสาขาและจังหวัด');return}
-    const cnt=S.branches.filter(b=>b.brand===n.brand).length+1;const code=`${n.brand}-${pad(cnt,3)}`;
-    const b={id:code,code,name:n.name.trim(),brand:n.brand,prov:n.prov,layout:n.layout,grade:n.grade,model:+n.model,biz:n.biz,machine:n.machine,stage:'new',createdAt:nowStr(),createdBy:S.session,budget:boq(n.brand,+n.model,n.machine)};
-    S.branches.push(b);log('สร้างสาขา',code,`${modelLabel(b.brand,b.model)}, Machine ${b.machine}, Budget ${fb(Object.values(b.budget).reduce((a,c)=>a+c,0))}`);
-    note('EN',`สาขาใหม่ ${code} ${b.name} พร้อมรับ quote`);note('PUR',`สาขาใหม่ ${code} ${b.name} พร้อมรับ quote`);
-    UI.nb=null;UI.bsel=code;save();location.hash='branches';toast(`สร้าง ${code} และ Budget แล้ว`);}
+    const r=await act('createBranch',{name:n.name,brand:n.brand,prov:n.prov,layout:n.layout,grade:n.grade,model:+n.model,biz:n.biz,machine:n.machine});if(!r)return render();
+    UI.nb=null;UI.bsel=r.code;location.hash='branches';render();toast(`สร้าง ${r.code} และ Budget แล้ว`);}
 });
 app.addEventListener('input',e=>{
   const t=e.target;
@@ -733,7 +409,6 @@ app.addEventListener('change',e=>{
   if(t.dataset.f!==undefined&&t.id.startsWith('f-')){UI.f[t.dataset.f]=t.value;render();return}
   if(t.dataset.q){UI.qf[t.dataset.q]=t.value;if(t.tagName==='SELECT')render();return}
   if(t.dataset.nb){UI.nb[t.dataset.nb]=t.value;if(t.tagName!=='SELECT')return;render();const el=$('#'+t.id);if(el)el.focus();return}
-  if(t.dataset.a2==='sw'){S.session=t.value;UI.pop=false;UI.sent='';save();const r=me().role;location.hash=(VIEWS[route()]&&VIEWS[route()].r.includes(r))?route():HOME[r];render();return}
   if(t.dataset.a2==='bb'){UI.bb=t.value;render();return}
   if(t.id==='q-file'&&t.files.length){readQ();readFiles(t.files).then(a=>{UI.qf.files=(UI.qf.files||[]).concat(a);t.value='';rerenderFiles('form')});return}
   if(t.id.startsWith('pf-')&&t.files.length){const id=t.id.slice(3);readFiles(t.files).then(a=>{filesFor('po:'+id).push(...a);t.value='';rerenderFiles('po:'+id)});return}
@@ -743,79 +418,59 @@ app.addEventListener('change',e=>{
 app.addEventListener('dragover',e=>{if(e.target.closest('[data-dz]'))e.preventDefault()});
 app.addEventListener('drop',e=>{const z=e.target.closest('[data-dz]');if(!z)return;e.preventDefault();const id=z.dataset.dz;readFiles(e.dataTransfer.files).then(a=>{filesFor('po:'+id).push(...a);rerenderFiles('po:'+id)})});
 app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.a==='selb'){e.preventDefault();e.target.click()}});
-app.addEventListener('click',e=>{
+app.addEventListener('click',async e=>{
   const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id;
-  if(a==='pick'){pick=id;render();return}
   if(a==='navopen'){UI.nav=true;render();return}
   if(a==='exp'){const q=S.quotes.find(x=>x.id===el.dataset.id);if(q)expDoc(q,el.dataset.k);return}
   if(a==='cpo'){const q=S.quotes.find(x=>x.id===el.dataset.id);if(q)copyTxt(poSummary(q));return}
   if(a==='csv'){const rows=[['branch','name','brand','province','budget','capex','variance_pct']].concat(filtered().map(b=>{const x=branchSum(S,b);return [b.code,b.name,BRANDS[b.brand],b.prov,Math.round(x.bud),Math.round(x.eac),x.v.toFixed(1)]}));const t=rows.map(r=>r.map(c=>/[",\n]/.test(c)?'"'+String(c).replace(/"/g,'""')+'"':c).join(',')).join('\n');try{navigator.clipboard.writeText(t).then(()=>toast('คัดลอก CSV แล้ว วางใน Excel ได้เลย'),()=>toast('คัดลอกไม่สำเร็จ'))}catch(e){toast('คัดลอกไม่สำเร็จ')}return}
   if(a==='navclose'){UI.nav=false;render();return}
   if(a==='nav'){UI.nav=false;setTimeout(render,0);return}
-  if(a==='go'){const u=USERS.find(x=>x.id===id);S.session=id;log('Login',ROLES[u.role],'mock login');save();location.hash=HOME[u.role];render();return}
-  if(a==='asmgt'){const q0=S.quotes.find(x=>x.id===UI.sent);S.session=(q0&&q0.tier===1)?'u5':'u6';UI.sent='';save();location.hash='approvals';render();return}
   if(a==='closesent'){UI.sent='';render();return}
-  if(a==='aspur'){S.session='u4';UI.sent='';save();location.hash='po';render();return}
   if(a==='samplefile'){readQ();UI.qf.files=(UI.qf.files||[]).concat({name:`Quotation_${UI.qf.branch}_${UI.qf.cat}.pdf`,size:184320,type:'application/pdf'});rerenderFiles('form');return}
   if(a==='rmfile'){filesFor(el.dataset.ref).splice(+el.dataset.i,1);rerenderFiles(el.dataset.ref);return}
   if(a==='samplepo'){const v=($('#po-'+id).value||'').trim()||'PO-'+pad(S.seq.po+1,5);filesFor('po:'+id).push({name:`PO_${v}.pdf`,size:96256,type:'application/pdf'});rerenderFiles('po:'+id);return}
-  if(a==='viewfile'){e.preventDefault();const fs=filesFor(el.dataset.ref);const fl=fs[+el.dataset.i];if(fl&&fl.data){const m=document.createElement('div');m.className='pop';m.style.top='80px';m.innerHTML=`<h3></h3><img alt="" style="max-width:100%"><p><button type="button">ปิด</button></p>`;m.querySelector('h3').textContent=fl.name;m.querySelector('img').src=fl.data;m.querySelector('button').onclick=()=>m.remove();document.body.appendChild(m)}return}
-  if(a==='reset'){S=seed();UI.lastImport=null;UI.navText='';save();render();toast('รีเซ็ตข้อมูลตัวอย่างแล้ว');return}
-  if(a==='logout'){log('Logout',ROLES[me().role],'');S.session=null;UI.pop=false;UI.sent='';document.querySelectorAll('.toast').forEach(x=>x.remove());save();history.replaceState(null,'','#login');render();return}
+  if(a==='reset'){if(!confirm('รีเซ็ตข้อมูลตัวอย่างทั้งหมดใน database? รายการที่ทำไว้จะหายทั้งหมด'))return;const r=await act('resetDemo',{});if(!r)return;UI.lastImport=null;UI.navText='';render();toast('รีเซ็ตข้อมูลตัวอย่างแล้ว');return}
+  if(a==='logout'){await act('logout',{});document.querySelectorAll('.toast').forEach(x=>x.remove());window.capexSignOut?window.capexSignOut():location.href='/auth/sign-in';return}
   if(a==='pop'){UI.pop=!UI.pop;render();return}
   if(a==='selb'){UI.sel=id;render();return}
   if(a==='bsel'){UI.bsel=id;render();return}
-  if(a==='reneg'){const f=readQ();const amt=num(f.amt);UI.qf.hist=(UI.qf.hist||[]).concat({amt,at:nowStr(),note:'ต่อรองใหม่'});log('Renegotiate',`${f.branch} · ${CAT[f.cat].name}`,`${f.vendor} เสนอ ${fb(amt)} เกินเพดาน กลับไปต่อรอง`);save();toast('บันทึกแล้ว กรอกราคาใหม่หลังต่อรอง');UI.qf.amt='';render();return}
+  if(a==='reneg'){const f=readQ();const amt=num(f.amt);const r=await act('renegotiate',{branch:f.branch,cat:f.cat,vendor:f.vendor,amt});if(!r)return;UI.qf.hist=(UI.qf.hist||[]).concat({amt,at:nowStr(),note:'ต่อรองใหม่'});toast('บันทึกแล้ว กรอกราคาใหม่หลังต่อรอง');UI.qf.amt='';render();return}
   if(a==='submitq'){const f=readQ();const b=br(S,f.branch);const amt=num(f.amt);
     if(!f.vendor.trim()){toast('กรอกชื่อผู้รับเหมา/supplier');return}if(amt<=0){toast('กรอกยอด');return}
     const x=cellOf(S,b,f.cat);const v=varPct(x.bud,x.com+amt);const tier=tierOf(S,v);
     if(tier>0&&!f.reason.trim()){toast('ใส่เหตุผลก่อนส่งขออนุมัติ');$('#q-reason')?.focus();return}
-    const q=mkQuote(S,b,f.cat,f.vendor.trim(),amt,S.session,nowStr(),tier>0?'pending':'passed',f.reason.trim());
-    q.hist=(f.hist||[]).filter(h=>h.amt);q.files=f.files||[];S.audit.sort((a,b)=>a.at<b.at?1:-1);
-    if(tier>0)note(APR[tier],`${q.id} ${b.code} ${CAT[f.cat].name} ${fb(amt)} (${fp(v)}) รออนุมัติ`);
-    else note('PUR',`${q.id} ${b.code} ${CAT[f.cat].name} ผ่านแล้ว เปิด PO ได้`);
-    if(b.stage==='new')b.stage='build';
-    ['q-vendor','q-amt','q-reason'].forEach(i=>{const e=document.getElementById(i);if(e)e.value=''});UI.sent=q.id;UI.qf={branch:f.branch,cat:f.cat,vendor:'',amt:'',note:'',reason:'',files:[]};lastSig='';save();render();scrollTo(0,0);toast(tier>0?`${q.id} ส่งถึง ${APN[tier]} แล้ว`:`${q.id} ส่งต่อจัดซื้อเปิด PO แล้ว`);return}
-  if(a==='approve'||a==='reject'){const q=S.quotes.find(x=>x.id===id);const r=($('#rj-'+id)?.value||'').trim();
+    const r=await act('submitQuote',{branch:f.branch,cat:f.cat,vendor:f.vendor,amt,reason:f.reason,hist:(f.hist||[]).filter(h=>h.amt),files:f.files||[]});if(!r)return render();
+    ['q-vendor','q-amt','q-reason'].forEach(i=>{const e=document.getElementById(i);if(e)e.value=''});UI.sent=r.id;UI.qf={branch:f.branch,cat:f.cat,vendor:'',amt:'',note:'',reason:'',files:[]};lastSig='';render();scrollTo(0,0);toast(r.tier>0?`${r.id} ส่งถึง ${APN[r.tier]} แล้ว`:`${r.id} ส่งต่อจัดซื้อเปิด PO แล้ว`);return}
+  if(a==='approve'||a==='reject'){const q=S.quotes.find(x=>x.id===id);const n=($('#rj-'+id)?.value||'').trim();
     if(q.by===S.session){toast('อนุมัติ quote ของตัวเองไม่ได้');return}
-    if(APR[q.tier]!==me().role){toast('quote นี้ต้องให้ '+APN[q.tier]+' อนุมัติ');return}
-    if(a==='reject'&&!r){toast('Reject ต้องใส่เหตุผล');$('#rj-'+id)?.focus();return}
-    q.status=a==='approve'?'approved':'rejected';q.decision={by:S.session,at:nowStr(),note:r||'อนุมัติ'};
-    log(a==='approve'?'Approve':'Reject',`${q.id} · ${q.branch} · ${CAT[q.cat].name}`,`${fb(q.amt)} ${r}`);
-    note(q.by,`${q.id} ${q.branch} ${CAT[q.cat].name}: ${a==='approve'?'Approved':'Rejected'} ${r}`);if(a==='approve')note('PUR',`${q.id} Approved เปิด PO ได้`);
-    save();render();toast(`${q.id} ${a==='approve'?'Approved':'Rejected'}`);return}
-  if(a==='po'){const q=S.quotes.find(x=>x.id===id);const fs=filesFor('po:'+id);if(!fs.length){toast('แนบไฟล์ PO ที่เปิดจาก NAV ก่อน (หรือกดแนบไฟล์ตัวอย่าง)');return}
-    const v=($('#po-'+id).value||'').trim()||'PO-'+pad(S.seq.po+1,5);S.seq.po++;q.po=v;q.poAt=nowStr();q.poBy=S.session;q.poFiles=fs.slice();delete UI.poFiles[id];
-    log('เปิด PO',`${q.id} · ${q.branch}`,`${v} ${fb(q.amt)} · ไฟล์ PO ${q.poFiles.length}`);note('EN',`PO ${v} (${q.branch} ${CAT[q.cat].name}, ${q.vendor}) เปิดแล้ว ดูไฟล์ที่เมนู "PO ที่เปิดแล้ว"`);save();render();toast(`${q.id} → ${v} ส่งไฟล์ให้ทีมแล้ว`);return}
+    if(a==='reject'&&!n){toast('Reject ต้องใส่เหตุผล');$('#rj-'+id)?.focus();return}
+    const r=await act('decideQuote',{id,decision:a,note:n});if(!r)return;render();toast(`${id} ${a==='approve'?'Approved':'Rejected'}`);return}
+  if(a==='po'){const fs=filesFor('po:'+id);if(!fs.length){toast('แนบไฟล์ PO ที่เปิดจาก NAV ก่อน (หรือกดแนบไฟล์ตัวอย่าง)');return}
+    const po=($('#po-'+id).value||'').trim();const r=await act('openPO',{id,po,files:fs});if(!r)return;delete UI.poFiles[id];render();toast(`${id} → ${r.po} ส่งไฟล์ให้ทีมแล้ว`);return}
   if(a==='navsample'){UI.navText=sampleNav();UI.navFile='NAV_PO_sample.csv';render();return}
-  if(a==='navimport'){const t=$('#navtext').value;importNav(t,UI.navFile);UI.navFile='';return}
-  if(a==='savebud'){const b=br(S,UI.bb);const r=$('#bud-reason').value.trim();const ch=[];
-    CATS.forEach(c=>{const inp=$('#bud-'+c.id);if(!inp||inp.disabled||!inp.value.trim())return;const v=num(inp.value);if(v!==b.budget[c.id])ch.push([c,b.budget[c.id],v])});
-    if(!ch.length){toast('ไม่มีค่าที่เปลี่ยน');return}if(!r){toast('ใส่เหตุผลการแก้');$('#bud-reason').focus();return}
-    ch.forEach(([c,o,v])=>{const id='BR-'+pad(++S.seq.br,4);S.budgetReqs.push({id,branch:b.code,cat:c.id,old:o,new:v,reason:r,by:S.session,at:nowStr(),status:'pending',decision:null,ack:null});
-      log('ขอแก้ Budget',`${id} · ${b.code} · ${c.name}`,`${fb(o)} → ${fb(v)} (${r})`);note('MGT',`${id} จัดซื้อขอแก้ Budget ${b.code} ${c.name} ${fb(o)} → ${fb(v)} รออนุมัติ`);note('AC',`${id} จัดซื้อขอแก้ Budget ${b.code} ${c.name} ${fb(o)} → ${fb(v)} (รอ Management อนุมัติ)`)});
-    save();render();toast(`ส่งคำขอแก้ Budget ${ch.length} รายการให้ Management แล้ว`);return}
-  if(a==='bapprove'||a==='breject'){const r0=S.budgetReqs.find(x=>x.id===id);const rs=($('#brj-'+id)?.value||'').trim();
-    if(a==='breject'&&!rs){toast('Reject ต้องใส่เหตุผล');$('#brj-'+id)?.focus();return}
-    r0.status=a==='bapprove'?'approved':'rejected';r0.decision={by:S.session,at:nowStr(),note:rs||'อนุมัติ'};
-    if(a==='bapprove')br(S,r0.branch).budget[r0.cat]=r0.new;
-    log(a==='bapprove'?'อนุมัติแก้ Budget':'Reject แก้ Budget',r0.id,`${r0.branch} ${CAT[r0.cat].name} ${fb(r0.old)} → ${fb(r0.new)} ${rs}`);
-    note(r0.by,`${r0.id} ${r0.branch} ${CAT[r0.cat].name}: ${a==='bapprove'?'Approved Budget เปลี่ยนแล้ว':'Rejected'} ${rs}`);
-    if(a==='bapprove')note('AC',`Management อนุมัติแก้ Budget ${r0.branch} ${CAT[r0.cat].name} ${fb(r0.old)} → ${fb(r0.new)} รอ AC รับทราบ`);
-    save();render();toast(`${r0.id} ${a==='bapprove'?'Approved':'Rejected'}`);return}
-  if(a==='back'){const r0=S.budgetReqs.find(x=>x.id===id);r0.ack={by:S.session,at:nowStr()};log('AC รับทราบ Budget',r0.id,`${r0.branch} ${CAT[r0.cat].name} ${fb(r0.old)} → ${fb(r0.new)}`);save();render();toast(`รับทราบ ${r0.id} แล้ว`);return}
+  if(a==='navimport'){const t=$('#navtext').value;const fn=UI.navFile;UI.navFile='';await importNav(t,fn);return}
+  if(a==='savebud'){const b=br(S,UI.bb);const r0=$('#bud-reason').value.trim();const changes={};
+    CATS.forEach(c=>{const inp=$('#bud-'+c.id);if(!inp||inp.disabled||!inp.value.trim())return;const v=num(inp.value);if(v!==b.budget[c.id])changes[c.id]=v});
+    if(!Object.keys(changes).length){toast('ไม่มีค่าที่เปลี่ยน');return}if(!r0){toast('ใส่เหตุผลการแก้');$('#bud-reason').focus();return}
+    const r=await act('budgetRequest',{branch:b.code,reason:r0,changes});if(!r)return;render();toast(`ส่งคำขอแก้ Budget ${r.count} รายการให้ Management แล้ว`);return}
+  if(a==='bapprove'||a==='breject'){const n=($('#brj-'+id)?.value||'').trim();
+    if(a==='breject'&&!n){toast('Reject ต้องใส่เหตุผล');$('#brj-'+id)?.focus();return}
+    const r=await act('budgetDecide',{id,decision:a==='bapprove'?'approve':'reject',note:n});if(!r)return;render();toast(`${id} ${a==='bapprove'?'Approved':'Rejected'}`);return}
+  if(a==='back'){const r=await act('budgetAck',{id});if(!r)return;render();toast(`รับทราบ ${id} แล้ว`);return}
   if(a==='savetier'){const t1=parseFloat($('#t1').value),t2=parseFloat($('#t2').value);if(!(t1>=0&&t2>t1)){toast('Tier 2 ต้องมากกว่า Tier 1');return}
-    log('ตั้งค่า Tier','Approval tiers',`${S.tiers.t1}%/${S.tiers.t2}% → ${t1}%/${t2}%`);S.tiers={t1,t2};save();render();toast('บันทึก tier แล้ว');return}
+    const r=await act('setTiers',{t1,t2});if(!r)return;render();toast('บันทึก tier แล้ว');return}
 });
 addEventListener('hashchange',()=>{UI.pop=false;UI.nav=false;render()});
 
-function start(d){
-  S=(d&&d.S&&d.S.v===4)?d.S:(load()||seed());
-  render();
-  window.claude?.hot?.snapshot?.(()=>({S}));
+async function start(){
+  try{const r=await fetch('/api/state',{credentials:'same-origin',cache:'no-store'});
+    if(r.status===401||r.redirected){location.href='/auth/sign-in';return}
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||!d){$('#app').innerHTML=`<div class="card" style="margin:24px"><h2>เปิดระบบไม่ได้</h2><p>${esc(d?.error||'server ไม่ตอบ')}</p><button data-a="logout">ออกจากระบบ</button></div>`;return}
+    S=prep(d);
+    if(!location.hash)history.replaceState(null,'','#'+HOME[S.me.role]);
+    render();
+  }catch(e){$('#app').innerHTML='<p style="padding:24px">เชื่อมต่อ server ไม่ได้ ลองรีเฟรชหน้า</p>'}
 }
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-}
-</script>
-</body>
-</html>
+start();
