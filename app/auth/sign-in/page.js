@@ -16,15 +16,22 @@ export default function SignIn() {
   async function submit(e) {
     e.preventDefault();
     setErr(''); setBusy(true);
+    // The Neon Auth client returns { error } for some failures and throws for HTTP errors, so map both.
+    const explain = (e) => {
+      const status = e?.status ?? e?.error?.status;
+      const msg = String(e?.message || '');
+      if (status === 401 || status === 400 || /invalid (email|password)|credentials/i.test(msg)) return 'Email หรือรหัสผ่านไม่ถูกต้อง';
+      if (status === 403) return 'ระบบ login ไม่อนุญาตจากลิงก์นี้ ให้เปิดจาก https://acccapex.vercel.app';
+      if (status === 429) return 'ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่';
+      if (!status) return 'เชื่อมต่อระบบ login ไม่ได้ ลองใหม่อีกครั้ง';
+      return `เข้าสู่ระบบไม่สำเร็จ (${status}) ${msg}`.trim();
+    };
     try {
       const { error } = await authClient.signIn.email({ email: email.trim(), password });
-      if (error) {
-        setErr(error.status === 401 || /invalid/i.test(error.message || '') ? 'Email หรือรหัสผ่านไม่ถูกต้อง' : (error.message || 'เข้าสู่ระบบไม่สำเร็จ'));
-        return;
-      }
+      if (error) { setErr(explain(error)); return; }
       location.href = '/';
-    } catch {
-      setErr('เชื่อมต่อระบบ login ไม่ได้ ลองใหม่อีกครั้ง');
+    } catch (e) {
+      setErr(explain(e));
     } finally {
       setBusy(false);
     }
