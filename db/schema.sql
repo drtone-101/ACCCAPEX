@@ -10,7 +10,8 @@ create table if not exists app_users (
 create table if not exists settings (key text primary key, value jsonb not null);
 create table if not exists branches (
   code text primary key, name text not null, brand text not null, prov text, layout text, grade text,
-  model int, biz text, machine text, stage text not null, created_at text not null, created_by text
+  model int, biz text, machine text, stage text not null, created_at text not null, created_by text,
+  updated_at text, updated_by text
 );
 create table if not exists budget_lines (
   branch text not null references branches(code) on delete cascade,

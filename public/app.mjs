@@ -6,7 +6,7 @@ const $=s=>document.querySelector(s);
 let USERS=[];
 function pendFor(role){return S.quotes.filter(q=>q.status==='pending'&&APR[q.tier]===role).length+(role==='MGT'?S.budgetReqs.filter(r=>r.status==='pending').length:0)}
 /* ============ state ============ */
-let S;const UI={poFiles:{},f:{brand:'',prov:'',layout:'',model:'',month:''},sel:'',bsel:'',qf:{branch:'',cat:'',vendor:'',amt:'',note:'',reason:''},nb:null,pop:false,navText:'',lastImport:null,bb:''};
+let S;const UI={poFiles:{},f:{brand:'',prov:'',layout:'',model:'',from:'',to:''},sel:'',bsel:'',qf:{branch:'',cat:'',vendor:'',amt:'',note:'',reason:''},nb:null,pop:false,bf:{q:'',brand:'',stage:'',sort:'code'},aq:'',be:null,navText:'',lastImport:null,bb:''};
 const me=()=>S.me;
 function prep(s){s.quotes.forEach(q=>{if(q.var==null)q.var=Infinity});USERS=s.users;return s}
 let busy=false;
@@ -90,7 +90,7 @@ function vLogin(){
 }
 
 /* ============ dashboard ============ */
-function filtered(){const f=UI.f;return scope().filter(b=>b.stage!=='new'&&(!f.brand||b.brand===f.brand)&&(!f.prov||b.prov===f.prov)&&(!f.layout||b.layout===f.layout)&&(!f.model||String(b.model)===f.model)&&(!f.month||b.createdAt.slice(0,7)===f.month))}
+function filtered(){const f=UI.f;return scope().filter(b=>b.stage!=='new'&&(!f.brand||b.brand===f.brand)&&(!f.prov||b.prov===f.prov)&&(!f.layout||b.layout===f.layout)&&(!f.model||String(b.model)===f.model)&&(!f.from||b.createdAt.slice(0,7)>=f.from)&&(!f.to||b.createdAt.slice(0,7)<=f.to))}
 function sel(id,label,opts,val){return `<div><label for="${id}">${label}</label><select id="${id}" data-f="${id.replace('f-','')}"><option value="">ทั้งหมด</option>${opts.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(val)?'selected':''}>${esc(o[1])}</option>`).join('')}</select></div>`}
 function brandPanel(brand,sums,lo,hi){
   const ss=sums.filter(x=>x.b.brand===brand);const t1=S.tiers.t1;
@@ -117,7 +117,7 @@ function vDash(){
   return `<h1>Executive Dashboard</h1>
   <p class="sub">Group Investment Overview · ข้อมูล ณ ${nowStr()} (as-of) · ${brands.length===3?'ทุกแบรนด์':brands.map(k=>BRANDS[k]).join(', ')}</p>
   <p><button class="ghost" data-a="csv">คัดลอกเป็น CSV</button></p>
-  <div class="card"><div class="row filt">${sel('f-prov','จังหวัด',[...new Set(scope().map(b=>b.prov))].map(p=>[p,p]),UI.f.prov)}${sel('f-layout','Layout',LAYOUTS.map(x=>[x,x]),UI.f.layout)}${sel('f-model','Signage model',[1,2,3,4,5].map(x=>[x,'Model '+x]),UI.f.model)}${sel('f-month','เดือนที่สร้างสาขา',months.map(m=>[m,m]),UI.f.month)}</div></div>
+  <div class="card"><div class="row filt">${sel('f-prov','จังหวัด',[...new Set(scope().map(b=>b.prov))].map(p=>[p,p]),UI.f.prov)}${sel('f-layout','Layout',LAYOUTS.map(x=>[x,x]),UI.f.layout)}${sel('f-model','Signage model',[1,2,3,4,5].map(x=>[x,'Model '+x]),UI.f.model)}${sel('f-from','ช่วงเวลา: ตั้งแต่เดือน',months.map(m=>[m,m]),UI.f.from)}${sel('f-to','ถึงเดือน',months.map(m=>[m,m]),UI.f.to)}</div></div>
   <div class="callout">${title}</div>
   <p class="muted">Avg CAPEX ต่อสาขา = Actual จาก NAV หรือ Committed (quote ที่ผ่าน/อนุมัติ) แล้วแต่อันไหนสูงกว่า ถ้า category ยังไม่มีค่าใช้จ่ายใช้ Budget แทน ยอดก่อน VAT</p>
   <div class="grid g3b">${brands.map(k=>brandPanel(k,sums,lo,hi)).join('')}</div>
@@ -171,17 +171,37 @@ function drill(s){
 }
 
 /* ============ branches ============ */
+const BSORT={code:['รหัสสาขา',(a,b)=>a.b.code.localeCompare(b.b.code)],var:['Variance มาก → น้อย',(a,b)=>(isFinite(b.v)?b.v:1e9)-(isFinite(a.v)?a.v:1e9)],bud:['Budget มาก → น้อย',(a,b)=>b.bud-a.bud],eac:['CAPEX มาก → น้อย',(a,b)=>b.eac-a.eac],new:['สร้างล่าสุดก่อน',(a,b)=>b.b.createdAt.localeCompare(a.b.createdAt)]};
+function branchRows(){const f=UI.bf;const q=f.q.trim().toLowerCase();
+  return scope().filter(b=>(!f.brand||b.brand===f.brand)&&(!f.stage||b.stage===f.stage)&&(!q||[b.code,b.name,b.prov,BRANDS[b.brand]].join(' ').toLowerCase().includes(q)))
+   .map(b=>({b,...branchSum(S,b)})).sort((BSORT[f.sort]||BSORT.code)[1]).map(x=>x.b)}
 function vBranches(){
-  const u=me();const bs=scope();
-  if(!UI.bsel||!bs.some(b=>b.code===UI.bsel))UI.bsel=bs[0]?.code||'';
+  const u=me();const all=scope();const bs=branchRows();const f=UI.bf;
+  if(!UI.bsel||!all.some(b=>b.code===UI.bsel))UI.bsel=bs[0]?.code||'';
   const b=br(S,UI.bsel);const s=b&&branchSum(S,b);
   const stage={new:'สร้างใหม่ (รอ quote)',build:'กำลังก่อสร้าง',done:'มี Actual จาก NAV'};
+  const used=b&&(S.quotes.some(q=>q.branch===b.code)||S.budgetReqs.some(r=>r.branch===b.code)||S.nav.some(r=>r.branch===b.code));
+  const ed=UI.be===b?.code;
   return `<h1>สาขา</h1><p class="muted">${u.brands.length<3?'เห็นเฉพาะแบรนด์ '+u.brands.map(x=>BRANDS[x]).join(', '):'เห็นทุกแบรนด์'} · ทุกสาขามาจาก BD</p>
   ${u.role==='BD'?'<p><a href="#new-branch"><button class="pri">+ สร้างสาขาใหม่</button></a></p>':''}
+  <div class="card"><div class="row filt">
+   <div style="flex:2 1 220px"><label for="bf-q">ค้นหา (รหัส, ชื่อ, จังหวัด)</label><input id="bf-q" data-bf="q" type="search" autocomplete="off" value="${esc(f.q)}" placeholder="เช่น WAG-003 หรือ เชียงใหม่"></div>
+   <div><label for="bf-brand">แบรนด์</label><select id="bf-brand" data-bf="brand"><option value="">ทั้งหมด</option>${Object.keys(BRANDS).filter(k=>u.brands.includes(k)).map(k=>`<option value="${k}" ${f.brand===k?'selected':''}>${BRANDS[k]}</option>`).join('')}</select></div>
+   <div><label for="bf-stage">สถานะ</label><select id="bf-stage" data-bf="stage"><option value="">ทั้งหมด</option>${Object.entries(stage).map(([k,v])=>`<option value="${k}" ${f.stage===k?'selected':''}>${v}</option>`).join('')}</select></div>
+   <div><label for="bf-sort">เรียงตาม</label><select id="bf-sort" data-bf="sort">${Object.entries(BSORT).map(([k,v])=>`<option value="${k}" ${f.sort===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+  </div><p class="small" style="margin:6px 0 0">แสดง ${bs.length} จาก ${all.length} สาขา</p></div>
   <div class="card scroll"><table class="stack"><thead><tr><th>สาขา</th><th>แบรนด์</th><th>จังหวัด</th><th>Cost bracket</th><th class="n">Budget</th><th class="n">CAPEX คาดการณ์</th><th class="n">Variance</th><th>สถานะ</th></tr></thead><tbody>
   ${bs.map(b=>{const s=branchSum(S,b);return `<tr data-a="bsel" data-id="${esc(b.code)}" style="cursor:pointer;${b.code===UI.bsel?'background:var(--soft)':''}"><td><b>${esc(b.code)}</b> ${esc(b.name)}</td><td>${BRANDS[b.brand]}</td><td>${esc(b.prov)}</td><td>${b.layout} · ${b.grade} · ${modelLabel(b.brand,b.model)} · ${b.machine}</td><td class="n">${fb(s.bud)}</td><td class="n">${fb(s.eac)}</td><td class="n" style="${s.v>S.tiers.t1?'color:var(--red);font-weight:700':''}">${fp(s.v)}</td><td>${stage[b.stage]}</td></tr>`}).join('')}
   </tbody></table></div>
-  ${b?`<section class="card"><h2>${esc(b.code)} ${esc(b.name)}</h2><p class="small">สร้างโดย ${esc(uname(b.createdBy))} เมื่อ ${esc(b.createdAt)} · Business Model ${b.biz} (ข้อมูลอ้างอิง)</p>
+  ${b?`<section class="card"><h2>${esc(b.code)} ${esc(b.name)}</h2><p class="small">สร้างโดย ${esc(uname(b.createdBy))} เมื่อ ${esc(b.createdAt)}${b.updatedBy?` · แก้ไขล่าสุดโดย ${esc(uname(b.updatedBy))} เมื่อ ${esc(b.updatedAt)}`:''} · จังหวัด ${esc(b.prov)} · Grade ${b.grade} · Business Model ${b.biz}</p>
+   ${u.role==='BD'?(ed?`<form id="bef" class="card" style="background:var(--soft)"><div class="row">
+     <div style="flex:2 1 200px"><label for="be-name">ชื่อสาขา</label><input id="be-name" value="${esc(b.name)}" required maxlength="120"></div>
+     <div><label for="be-prov">จังหวัด</label><select id="be-prov">${PROVS.map(x=>`<option ${x===b.prov?'selected':''}>${x}</option>`).join('')}</select></div>
+     <div><label for="be-grade">Site grade</label><select id="be-grade">${GRADES.map(x=>`<option ${x===b.grade?'selected':''}>${x}</option>`).join('')}</select></div>
+     <div><label for="be-biz">Business Model</label><select id="be-biz">${BIZ.map(x=>`<option ${x===b.biz?'selected':''}>${x}</option>`).join('')}</select></div></div>
+     <p class="small">Layout, signage model และ Machine Cost ผูกกับ Budget จึงแก้ตรงนี้ไม่ได้ ถ้าต้องเปลี่ยน Budget ให้จัดซื้อส่งคำขอแก้ Budget</p>
+     <div class="row"><button class="pri">บันทึกการแก้ไข</button><button type="button" class="ghost" data-a="becancel">ยกเลิก</button></div></form>`
+    :`<p class="row"><button type="button" data-a="beopen" data-id="${esc(b.code)}">แก้ไขข้อมูลสาขา</button>${used?'<span class="small">ลบไม่ได้เพราะมี quote / Budget / NAV แล้ว</span>':`<button type="button" class="red" data-a="bdel" data-id="${esc(b.code)}">ลบสาขา</button>`}</p>`):''}
    <div class="scroll"><table class="stack"><thead><tr><th>Category</th><th>กลุ่ม</th><th class="n">Budget</th><th class="n">Committed</th><th class="n">Pending</th><th class="n">Actual</th><th class="n">Variance</th></tr></thead><tbody>
    ${CATS.map(c=>{const x=s.cs[c.id];return `<tr><td>${c.name}</td><td>${c.grp}</td><td class="n">${fb(x.bud)}</td><td class="n">${fb(x.com)}</td><td class="n">${x.pend?fb(x.pend):'-'}</td><td class="n">${x.act?fb(x.act):'-'}</td><td class="n" style="${x.exp&&x.v>S.tiers.t1?'color:var(--red);font-weight:700':''}">${x.exp?fp(x.v):'-'}</td></tr>`}).join('')}
    <tr><td><b>รวม</b></td><td></td><td class="n"><b>${fb(s.bud)}</b></td><td class="n"><b>${fb(s.com)}</b></td><td></td><td class="n"><b>${fb(s.act)}</b></td><td class="n"><b>${fp(s.v)}</b></td></tr></tbody></table></div></section>`:''}`;
@@ -236,7 +256,7 @@ function vReq(){
   return `<h1>คำขออนุมัติของฉัน</h1><p class="muted">Quote ทุกใบในแบรนด์ที่รับผิดชอบ Pending = รอผู้อนุมัติ · Approved = เปิด PO ได้ · Rejected = ต้องต่อรองใหม่</p>
   <div class="kpis"><div class="kpi"><div class="l">Pending</div><div class="v" style="color:var(--warn)">${cnt('pending')}</div></div><div class="kpi"><div class="l">Approved</div><div class="v">${cnt('approved')}</div></div><div class="kpi"><div class="l">Rejected</div><div class="v" style="color:var(--red)">${cnt('rejected')}</div></div><div class="kpi"><div class="l">ผ่านโดยไม่ต้องอนุมัติ</div><div class="v">${cnt('passed')}</div></div></div>
   <div class="card scroll"><table class="stack"><thead><tr><th>Quote</th><th>สาขา · Category</th><th class="n">ยอด</th><th class="n">Variance</th><th>สถานะ</th><th>ผลจากผู้อนุมัติ</th><th>PO</th></tr></thead><tbody>
-  ${qs.map(q=>`<tr><td>${q.id}<br><span class="small">${esc(q.at)}</span></td><td>${esc(q.branch)} · ${CAT[q.cat].name}<br><span class="small">${esc(q.vendor)}</span></td><td class="n">${fb(q.amt)}</td><td class="n">${fp(q.var)}</td><td>${stPill(q)}</td><td>${q.decision?`${esc(q.decision.note)}<br><span class="small">${esc(uname(q.decision.by))} · ${esc(q.decision.at)}</span>`:(q.status==='pending'?'<span class="small">รออนุมัติ</span>':'-')}</td><td>${esc(q.po)||'-'}</td></tr><tr><td colspan="7" style="border-top:0;padding-top:0">${qFiles(q)}</td></tr>`).join('')}
+  ${qs.map(q=>`<tr><td>${q.id}<br><span class="small">${esc(q.at)}</span></td><td>${esc(q.branch)} · ${CAT[q.cat].name}<br><span class="small">${esc(q.vendor)}</span></td><td class="n">${fb(q.amt)}</td><td class="n">${fp(q.var)}</td><td>${stPill(q)}</td><td>${q.decision?`${esc(q.decision.note)}<br><span class="small">${esc(uname(q.decision.by))} · ${esc(q.decision.at)}</span>`:(q.status==='pending'?'<span class="small">รออนุมัติ</span>':'-')}</td><td>${esc(q.po)||'-'}${q.status==='pending'&&q.by===S.session?`<br><button type="button" class="ghost" data-a="wdq" data-id="${q.id}" style="min-height:34px">ถอนคำขอ</button>`:''}</td></tr><tr><td colspan="7" style="border-top:0;padding-top:0">${qFiles(q)}</td></tr>`).join('')}
   </tbody></table></div>`;
 }
 function num(v){return parseFloat(String(v??'').replace(/[๐-๙]/g,d=>'๐๑๒๓๔๕๖๗๘๙'.indexOf(d)).replace(/[^\d.\-]/g,''))||0}
@@ -387,13 +407,15 @@ function vTiers(){
 function vAudit(){
   return `<h1>Audit log</h1><p class="muted">ทุก action: ใคร เมื่อไร อะไร ค่าเดิม → ค่าใหม่</p>
   <div class="card scroll"><table class="stack"><thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>Action</th><th>อ้างอิง</th><th>รายละเอียด</th></tr></thead><tbody>
-  ${S.audit.slice(0,150).map(a=>`<tr><td>${esc(a.at)}</td><td>${esc(uname(a.by))}</td><td>${esc(a.act)}</td><td>${esc(a.ref)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table></div>`;
+  <tr><td colspan="5" style="border:0;padding:0 0 10px"><label for="aq">ค้นหาใน audit log (ผู้ใช้, action, อ้างอิง)</label><input id="aq" data-aq="1" type="search" autocomplete="off" value="${esc(UI.aq)}"></td></tr>
+  ${S.audit.filter(a=>!UI.aq.trim()||[uname(a.by),a.act,a.ref,a.detail,a.at].join(' ').toLowerCase().includes(UI.aq.trim().toLowerCase())).slice(0,200).map(a=>`<tr><td>${esc(a.at)}</td><td>${esc(uname(a.by))}</td><td>${esc(a.act)}</td><td>${esc(a.ref)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 /* ============ events ============ */
 const app=$('#app');
 app.addEventListener('submit',async e=>{
   e.preventDefault();
+  if(e.target.id==='bef'){const r=await act('updateBranch',{code:UI.be,name:$('#be-name').value,prov:$('#be-prov').value,grade:$('#be-grade').value,biz:$('#be-biz').value});if(!r)return;UI.be=null;render();toast('บันทึกข้อมูลสาขาแล้ว');return}
   if(e.target.id==='nbf'){const n=UI.nb;if(!n.name.trim()||!n.prov){toast('กรอกชื่อสาขาและจังหวัด');return}
     const r=await act('createBranch',{name:n.name,brand:n.brand,prov:n.prov,layout:n.layout,grade:n.grade,model:+n.model,biz:n.biz,machine:n.machine});if(!r)return render();
     UI.nb=null;UI.bsel=r.code;location.hash='branches';render();toast(`สร้าง ${r.code} และ Budget แล้ว`);}
@@ -403,10 +425,12 @@ app.addEventListener('input',e=>{
   if(t.dataset.q){UI.qf[t.dataset.q]=t.value;refreshCalc();return}
   if(t.dataset.nb&&t.tagName==='INPUT'){UI.nb[t.dataset.nb]=t.value;return}
   if(t.id==='navtext')UI.navText=t.value;
+  if(t.dataset.bf==='q'||t.dataset.aq){const pos=t.selectionStart;if(t.dataset.aq)UI.aq=t.value;else UI.bf.q=t.value;render();const n=document.getElementById(t.id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}return}
 });
 app.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.f!==undefined&&t.id.startsWith('f-')){UI.f[t.dataset.f]=t.value;render();return}
+  if(t.dataset.bf&&t.tagName==='SELECT'){UI.bf[t.dataset.bf]=t.value;render();return}
   if(t.dataset.q){UI.qf[t.dataset.q]=t.value;if(t.tagName==='SELECT')render();return}
   if(t.dataset.nb){UI.nb[t.dataset.nb]=t.value;if(t.tagName!=='SELECT')return;render();const el=$('#'+t.id);if(el)el.focus();return}
   if(t.dataset.a2==='bb'){UI.bb=t.value;render();return}
@@ -432,6 +456,10 @@ app.addEventListener('click',async e=>{
   if(a==='samplepo'){const v=($('#po-'+id).value||'').trim()||'PO-'+pad(S.seq.po+1,5);filesFor('po:'+id).push({name:`PO_${v}.pdf`,size:96256,type:'application/pdf'});rerenderFiles('po:'+id);return}
   if(a==='reset'){if(!confirm('รีเซ็ตข้อมูลตัวอย่างทั้งหมดใน database? รายการที่ทำไว้จะหายทั้งหมด'))return;const r=await act('resetDemo',{});if(!r)return;UI.lastImport=null;UI.navText='';render();toast('รีเซ็ตข้อมูลตัวอย่างแล้ว');return}
   if(a==='logout'){await act('logout',{});document.querySelectorAll('.toast').forEach(x=>x.remove());window.capexSignOut?window.capexSignOut():location.href='/auth/sign-in';return}
+  if(a==='beopen'){UI.be=id;render();return}
+  if(a==='becancel'){UI.be=null;render();return}
+  if(a==='bdel'){if(!confirm(`ลบสาขา ${id}? ลบแล้วกู้คืนไม่ได้`))return;const r=await act('deleteBranch',{code:id});if(!r)return;UI.bsel='';render();toast(`ลบ ${id} แล้ว`);return}
+  if(a==='wdq'){if(!confirm(`ถอน quote ${id}? ผู้อนุมัติจะไม่เห็นรายการนี้อีก`))return;const r=await act('withdrawQuote',{id});if(!r)return;render();toast(`ถอน ${id} แล้ว`);return}
   if(a==='pop'){UI.pop=!UI.pop;render();return}
   if(a==='selb'){UI.sel=id;render();return}
   if(a==='bsel'){UI.bsel=id;render();return}
